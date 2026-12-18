@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU. Modul Bombora Manageru.
- * Version:           1.6.2
+ * Version:           1.6.3
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.6.2' );
+define( 'ZG_EMAILS_VERSION', '1.6.3' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 

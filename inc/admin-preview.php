@@ -64,6 +64,11 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 		return new WP_Error( 'zg_no_email', 'E-mail „' . $email_id . '“ na webu není zaregistrovaný.' );
 	}
 
+	// Test vzhledu „osobní vyzvednutí“ i na objednávce s jinou dopravou (např. EN/RU objednávka).
+	if ( ! empty( $_REQUEST['pickup'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		add_filter( 'zg_email_is_pickup', '__return_true', 99 );
+	}
+
 	$locales = array( $lang => zg_emails_lang_locale( $lang ) );
 	if ( $lang && '' !== $locales[ $lang ] ) {
 		do_action( 'wpml_switch_language', $lang );
@@ -237,7 +242,7 @@ function zg_emails_preview_page(): void {
 
 	$raw = wp_nonce_url(
 		add_query_arg(
-			array( 'action' => 'zg_emails_preview_raw', 'email' => $email, 'order' => $order, 'lang' => $lang ),
+			array( 'action' => 'zg_emails_preview_raw', 'email' => $email, 'order' => $order, 'lang' => $lang, 'pickup' => empty( $_REQUEST['pickup'] ) ? null : 1 ), // phpcs:ignore WordPress.Security.NonceVerification
 			admin_url( 'admin-post.php' )
 		),
 		'zg_emails_preview'
@@ -267,6 +272,7 @@ function zg_emails_preview_page(): void {
 			</label>
 			<label>Objednávka (ID)<br /><input type="number" name="order" id="zg-order" value="<?php echo esc_attr( $order ); ?>" style="width:110px" /></label>
 			<label><input type="checkbox" name="auto" value="1" /> Najít objednávku v jazyce</label>
+			<label><input type="checkbox" name="pickup" value="1" <?php checked( ! empty( $_REQUEST['pickup'] ) ); // phpcs:ignore WordPress.Security.NonceVerification ?> /> Jako osobní vyzvednutí</label>
 			<button type="submit" name="zg_preview" value="1" class="button">Zobrazit náhled</button>
 			<label>Poslat na<br /><input type="email" name="to" id="zg-to" value="<?php echo esc_attr( $to ); ?>" style="width:260px" /></label>
 			<button type="submit" name="zg_send" value="1" class="button button-primary">Poslat testovací e-mail</button>

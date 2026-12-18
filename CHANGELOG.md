@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.3] - 2026-12-18
+
+### Přidáno
+- Náhled: volba „Jako osobní vyzvednutí“ – vzhled e-mailu pro vyzvednutí na libovolné objednávce (např. EN/RU).
+
 ## [1.6.2] - 2026-12-18
 
 ### Opraveno
