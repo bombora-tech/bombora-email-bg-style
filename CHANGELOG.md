@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.4] - 2026-12-18
+
+### Opraveno
+- Název dopravy v e-mailu se překládá do jazyka e-mailu (WPML řetězce dopravy).
+
 ## [1.6.3] - 2026-12-18
 
 ### Přidáno

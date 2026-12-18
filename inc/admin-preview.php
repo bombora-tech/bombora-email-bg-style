@@ -162,6 +162,22 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 	}
 
 	$debug['force_after'] = $GLOBALS['zg_email_force_locale'] ?? '-';
+	// Kdo vypisuje bloky pod objednávkou (pro ladění cizích textů).
+	foreach ( array( 'woocommerce_email_after_order_table', 'woocommerce_email_order_meta', 'woocommerce_email_customer_details', 'woocommerce_email_before_order_table' ) as $zg_h ) {
+		$debug['hooks'][ $zg_h ] = array();
+		foreach ( (array) ( $GLOBALS['wp_filter'][ $zg_h ]->callbacks ?? array() ) as $zg_prio => $zg_cbs ) {
+			foreach ( $zg_cbs as $zg_cb ) {
+				$f = $zg_cb['function'];
+				if ( is_array( $f ) ) {
+					$f = ( is_object( $f[0] ) ? get_class( $f[0] ) : $f[0] ) . '::' . $f[1];
+				} elseif ( $f instanceof Closure ) {
+					$r = new ReflectionFunction( $f );
+					$f = 'closure@' . str_replace( WP_PLUGIN_DIR, '', (string) $r->getFileName() ) . ':' . $r->getStartLine();
+				}
+				$debug['hooks'][ $zg_h ][] = $zg_prio . ' ' . $f;
+			}
+		}
+	}
 	$debug['lang_prop']   = $email->lang ?? '-';
 	return array( 'subject' => $subject, 'html' => $html, 'debug' => $debug );
 }

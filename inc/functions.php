@@ -925,3 +925,23 @@ function zg_email_blog_url(): string {
 	$id = (int) apply_filters( 'wpml_object_id', $id, 'page', true );
 	return (string) get_permalink( $id );
 }
+
+/**
+ * Název dopravy v e-mailu v jazyce e-mailu: objednávka má uložený název v jazyce nákupu,
+ * WPML ho přeloží podle řetězce admin_texts_woocommerce_shipping / {method}{instance}_shipping_method_title.
+ */
+add_filter(
+	'woocommerce_order_item_get_name',
+	static function ( $name, $item ) {
+		$locale = (string) ( $GLOBALS['zg_email_force_locale'] ?? '' );
+		if ( '' === $locale || ! ( $item instanceof WC_Order_Item_Shipping ) || ! has_filter( 'wpml_translate_single_string' ) ) {
+			return $name;
+		}
+		$key = $item->get_method_id() . $item->get_instance_id() . '_shipping_method_title';
+		$tr  = apply_filters( 'wpml_translate_single_string', $name, 'admin_texts_woocommerce_shipping', $key, substr( $locale, 0, 2 ) );
+
+		return ( is_string( $tr ) && '' !== $tr ) ? $tr : $name;
+	},
+	20,
+	2
+);
