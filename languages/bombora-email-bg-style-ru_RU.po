@@ -605,7 +605,8 @@ msgstr "Заказ готов к самовывозу"
 msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
 msgstr "Заказ упакован и готов к выдаче на нашем складе."
 
-msgid "Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgid ""
+"Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
 msgstr "Мы упаковали ваш заказ, его можно забрать на нашем складе."
 
 msgid "Po–Pá 7:00–15:00, mimo státní svátky"
@@ -619,3 +620,7 @@ msgstr "Маршрут до склада"
 
 msgid "Připraveno k vyzvednutí"
 msgstr "Готов к выдаче"
+
+msgid "Zajeďte až na konec areálu – sklad najdete u velkých modrých vrat."
+msgstr ""
+"Проезжайте до конца территории – склад находится у больших синих ворот."

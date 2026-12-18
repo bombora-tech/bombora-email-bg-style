@@ -69,6 +69,7 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 		do_action( 'wpml_switch_language', $lang );
 		switch_to_locale( $locales[ $lang ] );
 		add_filter( 'locale', $zg_force = static fn() => $locales[ $lang ], 999 );
+		$GLOBALS['zg_email_preview_locale'] = $locales[ $lang ];
 		zg_emails_load_textdomain();
 	}
 
@@ -147,7 +148,7 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 	$subject = $email->get_subject();
 	$html    = $email->style_inline( $email->get_content_html() );
 
-	unset( $GLOBALS['zg_email_force_locale'] );
+	unset( $GLOBALS['zg_email_force_locale'], $GLOBALS['zg_email_preview_locale'] );
 	if ( $lang && isset( $locales[ $lang ] ) ) {
 		remove_filter( 'locale', $zg_force, 999 );
 		restore_previous_locale();

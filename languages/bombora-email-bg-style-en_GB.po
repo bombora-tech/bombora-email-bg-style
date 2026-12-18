@@ -608,7 +608,8 @@ msgstr "Your order is ready for pickup"
 msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
 msgstr "Your order is packed and ready for pickup at our warehouse."
 
-msgid "Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgid ""
+"Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
 msgstr "We have packed your order and you can pick it up at our warehouse."
 
 msgid "Po–Pá 7:00–15:00, mimo státní svátky"
@@ -622,3 +623,8 @@ msgstr "Directions to the warehouse"
 
 msgid "Připraveno k vyzvednutí"
 msgstr "Ready for pickup"
+
+msgid "Zajeďte až na konec areálu – sklad najdete u velkých modrých vrat."
+msgstr ""
+"Drive all the way to the end of the premises – the warehouse is by the large"
+" blue gate."

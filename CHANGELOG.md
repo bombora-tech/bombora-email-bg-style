@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.6.1] - 2026-12-18
+
+### Přidáno
+- Osobní vyzvednutí: popis cesty ke skladu (konec areálu, velká modrá vrata).
+- Náhled a testovací e-mail se vykreslí ve zvoleném jazyce i u objednávky v jiném jazyce.
+
 ## [1.6.0] - 2026-12-18
 
 ### Změněno

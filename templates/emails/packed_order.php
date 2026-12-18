@@ -29,6 +29,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 $zg_lines = array_filter(
 	array(
 		'📍' => (string) $zg_set['pickup_address'],
+		'🚚' => __( 'Zajeďte až na konec areálu – sklad najdete u velkých modrých vrat.', 'bombora-email-bg-style' ),
 		'🕒' => __( 'Po–Pá 7:00–15:00, mimo státní svátky', 'bombora-email-bg-style' ),
 		/* translators: %s: číslo objednávky */
 		'📦' => sprintf( __( 'Při vyzvednutí stačí nahlásit číslo objednávky %s.', 'bombora-email-bg-style' ), $order->get_order_number() ),
