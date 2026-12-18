@@ -35,11 +35,13 @@ if ( $order->get_customer_id() ) {
 include __DIR__ . '/_order-summary.php';
 
 $zg_cfg = zg_email_config();
-echo zg_email_tip_html( // phpcs:ignore WordPress.Security.EscapeOutput
-	__( 'Sbíráte body', 'bombora-email-bg-style' ),
-	__( 'Za nákupy na zGruzie.cz dostáváte body do věrnostního programu a při další objednávce je můžete uplatnit.', 'bombora-email-bg-style' ),
-	__( 'Jak věrnostní program funguje', 'bombora-email-bg-style' ),
-	$zg_cfg['loyalty']
-);
+if ( zg_email_has_loyalty() ) {
+	echo zg_email_tip_html( // phpcs:ignore WordPress.Security.EscapeOutput
+		__( 'Sbíráte body', 'bombora-email-bg-style' ),
+		sprintf( __( 'Za nákupy na %s dostáváte body do věrnostního programu a při další objednávce je můžete uplatnit.', 'bombora-email-bg-style' ), $zg_cfg['shop_name'] ),
+		__( 'Jak věrnostní program funguje', 'bombora-email-bg-style' ),
+		( $zg_cfg['loyalty'] ?: zg_email_loyalty_url() )
+	);
+}
 
 do_action( 'woocommerce_email_footer', $email );

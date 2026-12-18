@@ -43,6 +43,38 @@ function zg_email_page_url( string $path ): string {
 }
 
 /**
+ * Uložené nastavení e-shopu (WooCommerce → Náhled e-mailů → Nastavení e-shopu) s výchozími hodnotami.
+ * Výchozí hodnoty pro zGruzie.cz odpovídají dřívějšímu pevnému nastavení.
+ */
+function zg_email_settings(): array {
+	$host   = (string) preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	$is_zg  = false !== stripos( $host, 'zgruzie.cz' );
+	$saved  = get_option( 'zg_emails_settings', array() );
+	$saved  = is_array( $saved ) ? array_filter( $saved, static fn( $v ) => '' !== $v && null !== $v ) : array();
+	$defaults = array(
+		'logo'       => $is_zg ? ZG_EMAILS_URL . 'assets/zg-logo.png' : '',
+		'logo_width' => 96,
+		'shop_name'  => $is_zg ? 'zGruzie.cz' : $host,
+		'company'    => 'Bombora group s.r.o.',
+		'email'      => (string) get_option( 'woocommerce_email_from_address', get_option( 'admin_email' ) ),
+		'facebook'   => 'https://facebook.com/zGruzie.cz/',
+		'instagram'  => 'https://www.instagram.com/zGruzie.cz/',
+		'review'     => $is_zg ? 'https://www.facebook.com/zGruzie.cz/reviews' : '',
+		'loyalty'    => '',
+	);
+	$set = array_merge( $defaults, $saved );
+	// „-“ = záměrně prázdné (např. bez Facebooku).
+	return array_map( static fn( $v ) => '-' === $v ? '' : $v, $set );
+}
+
+/**
+ * Je na webu věrnostní program WPLoyalty? (jinak se tipy na body v e-mailech nezobrazují)
+ */
+function zg_email_has_loyalty(): bool {
+	return defined( 'WLR_PLUGIN_PATH' ) || defined( 'WLR_PLUGIN_VERSION' ) || class_exists( '\\Wlr\\App\\Router' );
+}
+
+/**
  * Nastavení e-shopu. Na SK/DE/NL… stačí upravit filtrem `zg_email_config`
  * (nebo hodnotami ve WooCommerce → Nastavení → E-maily: logo).
  */
@@ -54,18 +86,31 @@ function zg_email_config(): array {
 		return $cache[ $lang ];
 	}
 
+	$set      = zg_email_settings();
+	$terms_id = function_exists( 'wc_terms_and_conditions_page_id' ) ? (int) wc_terms_and_conditions_page_id() : 0;
+	$terms_id = $terms_id ? (int) apply_filters( 'wpml_object_id', $terms_id, 'page', true ) : 0;
+	$links    = array();
+	if ( $terms_id ) {
+		$links[ __( 'Obchodní podmínky', 'bombora-email-bg-style' ) ] = (string) get_permalink( $terms_id );
+	}
+	$social = array_filter(
+		array(
+			'Facebook'  => $set['facebook'],
+			'Instagram' => $set['instagram'],
+		)
+	);
+
 	$config = apply_filters(
 		'zg_email_config',
 		array(
-			// Tmavé logo na bílém záhlaví (assets/emails/zg-logo.png, 440 px pro ostré zobrazení na retině).
-			// Záměrně ne woocommerce_email_header_image – tam může být bílé logo pro starý červený design.
-			'logo'      => ZG_EMAILS_URL . 'assets/zg-logo.png',
-			'logo_dark' => ZG_EMAILS_URL . 'assets/zg-logo-white.png', // bílé logo pro tmavý režim
-			'assets'    => ZG_EMAILS_URL . 'assets/',
-			'shop_name' => 'zGruzie.cz',
-			'company'   => 'Bombora group s.r.o.',
-			'email'     => 'zakaznici@zgruzie.cz',
-			'colors'    => array(
+			// Tmavé logo na bílé liště (PNG/JPG – SVG Gmail a Outlook nezobrazí). Prázdné = název obchodu textem.
+			'logo'       => $set['logo'],
+			'logo_width' => (int) $set['logo_width'],
+			'assets'     => ZG_EMAILS_URL . 'assets/',
+			'shop_name'  => $set['shop_name'],
+			'company'    => $set['company'],
+			'email'      => $set['email'],
+			'colors'     => array(
 				'brand'   => '#D31014', // rezerva (v designu A se nepoužívá)
 				'button'  => '#4F7A3E', // šalvějová zelená, bílý text 5:1
 				'link'    => '#3F6630',
@@ -76,18 +121,12 @@ function zg_email_config(): array {
 				'bg'      => '#F4F1EC',
 				'amber'   => '#B86E1F',
 			),
-			// Patička: jen obchodní podmínky (právní odkaz) – doprava a kontakty už po nákupu nejsou potřeba,
-			// na dotazy stačí odpověď na e-mail.
-			'links'     => array(
-				__( 'Obchodní podmínky', 'bombora-email-bg-style' ) => zg_email_page_url( 'obchodni-podminky' ),
-			),
-			'social'    => array(
-				'Facebook'  => 'https://facebook.com/zGruzie.cz/',
-				'Instagram' => 'https://www.instagram.com/zGruzie.cz/',
-			),
-			'loyalty'   => zg_email_page_url( 'vernostni-program' ),
-			'review'    => 'https://www.facebook.com/zGruzie.cz/reviews', // tlačítko „Ohodnotit nákup“ v e-mailu Doručeno
-			'blog'      => zg_email_page_url( 'blog' ),
+			// Patička: obchodní podmínky (stránka z WooCommerce → Pokročilé) + sociální sítě.
+			'links'      => $links,
+			'social'     => $social,
+			'loyalty'    => $set['loyalty'],
+			'review'     => $set['review'], // tlačítko „Ohodnotit nákup“ v e-mailu Doručeno (prázdné = bez tlačítka)
+			'blog'       => zg_email_blog_url(), // prázdné = web nemá blog → tip v e-mailu Na cestě se nezobrazí
 		)
 	);
 
@@ -754,4 +793,21 @@ function zg_email_loyalty_products_html( $order = null ): string {
 		__( 'Tipy na nákup', 'bombora-email-bg-style' ),
 		__( 'Body uplatníte jako slevu na cokoli z e-shopu.', 'bombora-email-bg-style' )
 	);
+}
+
+
+/**
+ * Blog e-shopu: stránka příspěvků (Nastavení → Čtení), jinak stránka se slugem blog. Prázdné, pokud blog není.
+ */
+function zg_email_blog_url(): string {
+	$id = (int) get_option( 'page_for_posts' );
+	if ( ! $id ) {
+		$page = get_page_by_path( 'blog' );
+		$id   = $page ? (int) $page->ID : 0;
+	}
+	if ( ! $id ) {
+		return '';
+	}
+	$id = (int) apply_filters( 'wpml_object_id', $id, 'page', true );
+	return (string) get_permalink( $id );
 }

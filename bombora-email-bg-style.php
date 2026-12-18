@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU. Modul Bombora Manageru.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.3.0' );
+define( 'ZG_EMAILS_VERSION', '1.4.0' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -47,8 +47,10 @@ function zg_emails_load_textdomain(): void {
 	unload_textdomain( 'bombora-email-bg-style', true );
 
 	$file = ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-' . $locale . '.mo';
-	if ( ! file_exists( $file ) && 0 === strpos( $locale, 'en' ) ) {
-		$file = ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-en_US.mo';
+	if ( ! file_exists( $file ) ) {
+		// Varianta jazyka (de_DE_formal, de_AT, nl_BE, en_AU…) → první soubor se stejným jazykem.
+		$same = glob( ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-' . substr( $locale, 0, 2 ) . '_*.mo' );
+		$file = $same ? $same[0] : $file;
 	}
 	if ( file_exists( $file ) ) {
 		load_textdomain( 'bombora-email-bg-style', $file, $locale );
@@ -58,16 +60,30 @@ function zg_emails_load_textdomain(): void {
 }
 
 /**
+ * Kód jazyka (WPML: cs, en, sk, de, nl, ru…) → locale. Bere locale z WPML, jinak výchozí mapa.
+ */
+function zg_emails_lang_locale( string $lang ): string {
+	if ( '' === $lang ) {
+		return '';
+	}
+	$active = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+	if ( is_array( $active ) && ! empty( $active[ $lang ]['default_locale'] ) ) {
+		return (string) $active[ $lang ]['default_locale'];
+	}
+	$map = array( 'cs' => 'cs_CZ', 'en' => 'en_US', 'ru' => 'ru_RU', 'sk' => 'sk_SK', 'de' => 'de_DE', 'nl' => 'nl_NL', 'pl' => 'pl_PL', 'fr' => 'fr_FR', 'it' => 'it_IT' );
+	return $map[ $lang ] ?? '';
+}
+
+/**
  * Locale podle jazyka objednávky (WPML meta wpml_language): cs → cs_CZ, en → en_US, ru → ru_RU.
  */
 function zg_emails_order_locale( $order ): string {
 	if ( ! ( $order instanceof WC_Order ) ) {
 		return '';
 	}
-	$map  = array( 'cs' => 'cs_CZ', 'en' => 'en_US', 'ru' => 'ru_RU' );
 	$lang = (string) $order->get_meta( 'wpml_language' );
 
-	return $map[ $lang ] ?? '';
+	return zg_emails_lang_locale( $lang );
 }
 
 /**
@@ -79,10 +95,10 @@ function zg_emails_use_email_locale( $email, $object = null ): void {
 		zg_emails_use_order_locale( $order );
 		return;
 	}
-	$map  = array( 'cs' => 'cs_CZ', 'en' => 'en_US', 'ru' => 'ru_RU' );
-	$lang = is_object( $email ) && ! empty( $email->lang ) ? substr( (string) $email->lang, 0, 2 ) : '';
-	if ( isset( $map[ $lang ] ) ) {
-		$GLOBALS['zg_email_force_locale'] = $map[ $lang ];
+	$lang   = is_object( $email ) && ! empty( $email->lang ) ? substr( (string) $email->lang, 0, 2 ) : '';
+	$locale = zg_emails_lang_locale( $lang );
+	if ( '' !== $locale ) {
+		$GLOBALS['zg_email_force_locale'] = $locale;
 	}
 	zg_emails_load_textdomain();
 }
@@ -202,11 +218,11 @@ function zg_emails_texts(): array {
 			'heading' => __( 'Nezmeškejte svou odměnu!', 'bombora-email-bg-style' ),
 		),
 		'customer_new_account'      => array(
-			'subject' => __( 'Vítejte na zGruzie.cz', 'bombora-email-bg-style' ),
+			'subject' => sprintf( __( 'Vítejte na %s', 'bombora-email-bg-style' ), zg_email_config()['shop_name'] ),
 			'heading' => __( 'Váš účet je připravený', 'bombora-email-bg-style' ),
 		),
 		'customer_reset_password'   => array(
-			'subject' => __( 'Obnovení hesla na zGruzie.cz', 'bombora-email-bg-style' ),
+			'subject' => sprintf( __( 'Obnovení hesla na %s', 'bombora-email-bg-style' ), zg_email_config()['shop_name'] ),
 			'heading' => __( 'Nastavte si nové heslo', 'bombora-email-bg-style' ),
 		),
 		'wlr_earn_reward_email'     => array(

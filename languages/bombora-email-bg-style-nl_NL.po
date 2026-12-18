@@ -1,0 +1,609 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Email BG Style\n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "%s ks"
+msgstr "Aantal: %s"
+
+msgid "Body na účtu"
+msgstr "Puntensaldo"
+
+msgid "Body uplatníte jako slevu na cokoli z e-shopu."
+msgstr "Je kunt je punten als korting gebruiken op alles in onze webshop."
+
+msgid "Body, které vyprší"
+msgstr "Punten die verlopen"
+
+msgid "Doprava"
+msgstr "Verzending"
+
+msgid "Dopravce"
+msgstr "Vervoerder"
+
+msgid "Doručeno"
+msgstr "Bezorgd"
+
+msgid "Dárek"
+msgstr "Cadeau"
+
+msgid ""
+"Děkujeme za nákup. Body máte na účtu ve věrnostním programu a uplatnit je "
+"můžete při další objednávce."
+msgstr ""
+"Bedankt voor je aankoop. De punten staan op je spaartegoed en je kunt ze bij"
+" je volgende bestelling gebruiken."
+
+msgid "Děkujeme za objednávku"
+msgstr "Bedankt voor je bestelling"
+
+msgid ""
+"Děkujeme za objednávku. Zbývá ji zaplatit bankovním převodem – platební "
+"údaje a QR kód najdete níže. Jakmile se platba připíše na náš účet, pošleme "
+"vám e-mail s potvrzením a začneme objednávku připravovat."
+msgstr ""
+"Bedankt voor je bestelling. Je hoeft alleen nog per bankoverschrijving te "
+"betalen – de betaalgegevens en QR-code vind je hieronder. Zodra de betaling "
+"op onze rekening staat, sturen we je een bevestiging per e-mail en gaan we "
+"je bestelling klaarmaken."
+
+msgid ""
+"Děkujeme za objednávku. Čekáme na potvrzení platby – jakmile ji dostaneme, "
+"začneme objednávku připravovat."
+msgstr ""
+"Bedankt voor je bestelling. We wachten op de bevestiging van je betaling – "
+"zodra we die hebben, gaan we je bestelling klaarmaken."
+
+msgid ""
+"Děkujeme za registraci. V účtu najdete své objednávky, adresy a věrnostní "
+"body."
+msgstr ""
+"Bedankt voor je registratie. In je account vind je je bestellingen, adressen"
+" en spaarpunten."
+
+msgid "Děkujeme, že nakupujete gruzínské speciality u nás. Ať vám chutnají!"
+msgstr ""
+"Bedankt dat je Georgische specialiteiten bij ons koopt. Eet smakelijk!"
+
+msgid ""
+"Email BG Style: dokud je aktivní Email Template Customizer, používají se "
+"jeho šablony u e-mailů, pro které má šablonu."
+msgstr ""
+"Email BG Style: zolang Email Template Customizer actief is, worden de "
+"sjablonen daarvan gebruikt voor de e-mails waarvoor het een sjabloon heeft."
+
+msgid "Gratulujeme k nové úrovni"
+msgstr "Gefeliciteerd met je nieuwe niveau"
+
+msgid ""
+"Gratulujeme! Díky vašim nákupům jste ve věrnostním programu postoupili na "
+"vyšší úroveň."
+msgstr ""
+"Gefeliciteerd! Dankzij je aankopen heb je een hoger niveau bereikt in ons "
+"spaarprogramma."
+
+msgid "Jak věrnostní program funguje"
+msgstr "Zo werkt het spaarprogramma"
+
+msgid ""
+"Jde o omyl, nebo chcete objednávku obnovit? Stačí odpovědět na tento e-mail."
+msgstr ""
+"Is dit een vergissing of wil je de bestelling herstellen? Beantwoord gewoon "
+"deze e-mail."
+
+msgid "K narozeninám pro vás máme dárek."
+msgstr "We hebben een verjaardagscadeau voor je."
+
+msgid "K objednávce č. %s vám vracíme peníze."
+msgstr "Voor bestelling #%s betalen we je geld terug."
+
+msgid "K vaší objednávce jsme připsali poznámku:"
+msgstr "We hebben een notitie aan je bestelling toegevoegd:"
+
+msgid "K úhradě"
+msgstr "Te betalen"
+
+msgid "Krok %d ze 4"
+msgstr "Stap %d van 4"
+
+msgid "Mohlo by vám chutnat"
+msgstr "Dit vind je misschien ook lekker"
+
+msgid "Máme pro vás zprávu k objednávce"
+msgstr "We hebben een bericht over je bestelling"
+
+msgid "Máte dotaz?"
+msgstr "Vragen?"
+
+msgid "Máte novou odměnu"
+msgstr "Je hebt een nieuwe beloning"
+
+msgid "Máte o objednávku stále zájem?"
+msgstr "Heb je nog interesse in je bestelling?"
+
+msgid ""
+"Na blogu najdete recepty z gruzínské kuchyně a tipy, k čemu podávat "
+"gruzínské víno."
+msgstr ""
+"Op onze blog vind je Georgische recepten en tips over wat je bij Georgische "
+"wijn kunt serveren."
+
+msgid "Napsat nám"
+msgstr "Stuur ons een bericht"
+
+msgid "Nastavit heslo"
+msgstr "Wachtwoord instellen"
+
+msgid "Nastavit nové heslo"
+msgstr "Nieuw wachtwoord instellen"
+
+msgid "Nastavte si nové heslo"
+msgstr "Stel een nieuw wachtwoord in"
+
+msgid "Nedaří se to? Odpovězte na tento e-mail a pomůžeme vám."
+msgstr "Lukt het niet? Beantwoord deze e-mail en we helpen je."
+
+msgid ""
+"Nejčastěji se tak stane, když se obsah během přepravy poškodil, zásilka "
+"nebyla včas vyzvednuta na výdejním místě, nebo jste nebyli v době doručení "
+"zastiženi."
+msgstr ""
+"Meestal gebeurt dit als de inhoud tijdens het transport beschadigd raakte, "
+"het pakket niet op tijd bij het afhaalpunt is opgehaald of er bij de "
+"bezorging niemand thuis was."
+
+msgid "Nepromeškejte svou odměnu! Platnost brzy skončí ⏳"
+msgstr "Mis je beloning niet! Hij verloopt binnenkort ⏳"
+
+msgid "Nezmeškejte svou odměnu!"
+msgstr "Mis je beloning niet!"
+
+msgid "Neúspěšná platba – objednávka č. {order_number}"
+msgstr "Betaling mislukt – bestelling #{order_number}"
+
+msgid "Než balík dorazí"
+msgstr "Terwijl je wacht"
+
+msgid "Nová objednávka"
+msgstr "Nieuwe bestelling"
+
+msgid "Nová objednávka č. {order_number}"
+msgstr "Nieuwe bestelling #{order_number}"
+
+msgid "Nová úroveň"
+msgstr "Nieuw niveau"
+
+msgid "Nové body ve věrnostním programu %s"
+msgstr "Nieuwe punten in het spaarprogramma van %s"
+
+msgid ""
+"Někdo požádal o obnovení hesla k vašemu účtu. Nové heslo si nastavíte přes "
+"tlačítko níže."
+msgstr ""
+"Iemand heeft gevraagd om het wachtwoord van je account opnieuw in te "
+"stellen. Met de knop hieronder stel je een nieuw wachtwoord in."
+
+msgid "Obchodní podmínky"
+msgstr "Algemene voorwaarden"
+
+msgid "Objednávka"
+msgstr "Bestelling"
+
+msgid "Objednávka byla zrušena"
+msgstr "Bestelling geannuleerd"
+
+msgid "Objednávka doručena"
+msgstr "Bestelling bezorgd"
+
+msgid "Objednávka je doručená"
+msgstr "Je bestelling is bezorgd"
+
+msgid "Objednávka je doručená. Dobrou chuť!"
+msgstr "Je bestelling is bezorgd. Eet smakelijk!"
+
+msgid "Objednávka je na cestě"
+msgstr "Je bestelling is onderweg"
+
+msgid "Objednávka je zabalená"
+msgstr "Je bestelling is ingepakt"
+
+msgid "Objednávka je zabalená a čeká na předání dopravci."
+msgstr "Je bestelling is ingepakt en wacht op de vervoerder."
+
+msgid "Objednávka na cestě"
+msgstr "Bestelling onderweg"
+
+msgid "Objednávka přijata"
+msgstr "Bestelling ontvangen"
+
+msgid "Objednávka se vrátila zpět k nám"
+msgstr "Je bestelling is naar ons teruggestuurd"
+
+msgid "Objednávka zabalena"
+msgstr "Bestelling ingepakt"
+
+msgid "Objednávka zákazníka %s byla zrušena."
+msgstr "De bestelling van %s is geannuleerd."
+
+msgid "Objednávka {order_number} se vrátila zpět k nám"
+msgstr "Bestelling {order_number} is naar ons teruggestuurd"
+
+msgid "Objednávka č. %s"
+msgstr "Bestelling #%s"
+
+msgid ""
+"Objednávka č. %s čeká na platbu. Platební údaje a QR kód najdete v e-mailu."
+msgstr ""
+"Bestelling #%s wacht op betaling. De betaalgegevens en QR-code vind je in "
+"deze e-mail."
+
+msgid "Objednávka č. {order_number} byla zrušena"
+msgstr "Bestelling #{order_number} is geannuleerd"
+
+msgid "Objednávka č. {order_number} je doručená"
+msgstr "Bestelling #{order_number} is bezorgd"
+
+msgid "Objednávka č. {order_number} je na cestě"
+msgstr "Bestelling #{order_number} is onderweg"
+
+msgid "Objednávka č. {order_number} je zabalená"
+msgstr "Bestelling #{order_number} is ingepakt"
+
+msgid "Objednávka č. {order_number} čeká na platbu"
+msgstr "Bestelling #{order_number} wacht op betaling"
+
+msgid "Objednávka č. {order_number} čeká na vyzvednutí"
+msgstr "Bestelling #{order_number} ligt klaar om op te halen"
+
+msgid "Objednávka čeká na vyzvednutí"
+msgstr "Je bestelling ligt klaar om op te halen"
+
+msgid "Objednávku jsme přijali"
+msgstr "We hebben je bestelling ontvangen"
+
+msgid ""
+"Objednávku jsme přijali a sklad ji teď připravuje. O každém dalším kroku vám"
+" dáme vědět e-mailem."
+msgstr ""
+"We hebben je bestelling ontvangen en ons magazijn maakt hem nu klaar. We "
+"houden je bij elke stap per e-mail op de hoogte."
+
+msgid "Objednávku převzal dopravce a je na cestě k vám."
+msgstr ""
+"De vervoerder heeft je bestelling opgehaald en hij is onderweg naar je."
+
+msgid "Objednávku č. %s jsme přijali a připravujeme ji k odeslání."
+msgstr ""
+"We hebben bestelling #%s ontvangen en maken hem klaar voor verzending."
+
+msgid "Objednávku č. %s jsme zrušili."
+msgstr "We hebben bestelling #%s geannuleerd."
+
+msgid "Obnovení hesla na %s"
+msgstr "Wachtwoord opnieuw instellen bij %s"
+
+msgid "Odkaz pro nastavení nového hesla."
+msgstr "Een link om een nieuw wachtwoord in te stellen."
+
+msgid "Odměna"
+msgstr "Beloning"
+
+msgid ""
+"Odpovězte na tento e-mail a domluvíme se na opětovném odeslání nebo jiném "
+"řešení."
+msgstr ""
+"Beantwoord deze e-mail en we spreken een nieuwe verzending of een andere "
+"oplossing af."
+
+msgid "Ohodnotit nákup"
+msgstr "Beoordeel je aankoop"
+
+msgid "Otevřít v administraci"
+msgstr "Openen in beheer"
+
+msgid ""
+"Peníze jsme odeslali zpět stejnou cestou, jakou jste platili. Na účtu je "
+"obvykle uvidíte do několika pracovních dnů – záleží na bance."
+msgstr ""
+"We hebben het geld teruggestort via dezelfde betaalmethode. Meestal staat "
+"het binnen een paar werkdagen op je rekening, afhankelijk van je bank."
+
+msgid "Platba"
+msgstr "Betaling"
+
+msgid "Platba neprošla"
+msgstr "Betaling mislukt"
+
+msgid ""
+"Platba za objednávku neprošla, takže ji zatím nemůžeme odeslat. Zkuste "
+"prosím zaplatit znovu – zboží máte pořád v objednávce."
+msgstr ""
+"De betaling voor je bestelling is mislukt, dus we kunnen hem nog niet "
+"verzenden. Probeer opnieuw te betalen – de artikelen staan nog in je "
+"bestelling."
+
+msgid ""
+"Platba za objednávku zákazníka %s neprošla. Objednávka čeká na novou platbu."
+msgstr ""
+"De betaling voor de bestelling van %s is mislukt. De bestelling wacht op een"
+" nieuwe betaling."
+
+msgid "Platba za objednávku č. %s neprošla. Můžete ji zkusit znovu."
+msgstr ""
+"De betaling voor bestelling #%s is mislukt. Je kunt het opnieuw proberen."
+
+msgid "Platba za objednávku č. {order_number} neprošla"
+msgstr "Betaling voor bestelling #{order_number} mislukt"
+
+msgid "Platnost do"
+msgstr "Geldig tot"
+
+msgid "Podrobnosti objednávky"
+msgstr "Bestelgegevens"
+
+msgid "Podrobnosti objednávky č. %s."
+msgstr "Gegevens van bestelling #%s."
+
+msgid "Podrobnosti objednávky č. {order_number}"
+msgstr "Gegevens van bestelling #{order_number}"
+
+msgid "Pokračovat v nákupu"
+msgstr "Verder winkelen"
+
+msgid "Pokud jste o změnu nežádali, e-mail ignorujte – heslo zůstane stejné."
+msgstr ""
+"Heb je dit niet aangevraagd? Negeer dan deze e-mail – je wachtwoord blijft "
+"hetzelfde."
+
+msgid "Postoupili jste na vyšší úroveň věrnostního programu"
+msgstr "Je hebt een nieuw niveau in het spaarprogramma bereikt"
+
+msgid "Posíláme podrobnosti vaší objednávky."
+msgstr "Hier zijn de gegevens van je bestelling."
+
+msgid ""
+"Posíláme podrobnosti vaší objednávky. Zaplatit ji můžete jedním kliknutím "
+"přes tlačítko níže."
+msgstr ""
+"Hier zijn de gegevens van je bestelling. Met de knop hieronder betaal je met"
+" één klik."
+
+msgid "Potvrzení objednávky č. {order_number}"
+msgstr "Orderbevestiging #{order_number}"
+
+msgid "Poznámka k objednávce č. {order_number}"
+msgstr "Notitie bij bestelling #{order_number}"
+
+msgid "Poznámka zákazníka"
+msgstr "Opmerking klant"
+
+msgid "Předpokládané doručení:"
+msgstr "Verwachte bezorging:"
+
+msgid "Předáno dopravci"
+msgstr "Overgedragen aan de vervoerder"
+
+msgid "Přejít do účtu"
+msgstr "Naar mijn account"
+
+msgid "Přečíst na blogu"
+msgstr "Lees de blog"
+
+msgid "Připsané body"
+msgstr "Toegevoegde punten"
+
+msgid "Přišla nová objednávka od zákazníka %s."
+msgstr "Nieuwe bestelling van %s."
+
+msgid "Sbíráte body"
+msgstr "Je spaart punten"
+
+msgid "Sledovací čísla (%d)"
+msgstr "Trackingnummers (%d)"
+
+msgid "Sledovací číslo"
+msgstr "Trackingnummer"
+
+msgid "Sledovat"
+msgstr "Volgen"
+
+msgid "Sledovat zásilku"
+msgstr "Volg je pakket"
+
+msgid "Sleva při dalším nákupu"
+msgstr "Korting op je volgende aankoop"
+
+msgid "Stačí odpovědět na tento e-mail."
+msgstr "Beantwoord gewoon deze e-mail."
+
+msgid "Tipy na nákup"
+msgstr "Shopideeën"
+
+msgid ""
+"Ukázka poznámky k objednávce – takto se zobrazí text, který napíšete do "
+"poznámky pro zákazníka."
+msgstr ""
+"Voorbeeld van een bestelnotitie – zo wordt de tekst weergegeven die je als "
+"notitie voor de klant schrijft."
+
+msgid "Uplatnit body"
+msgstr "Punten inwisselen"
+
+msgid "Uplatnit dárek"
+msgstr "Cadeau gebruiken"
+
+msgid "Uplatnit odměnu"
+msgstr "Beloning gebruiken"
+
+msgid "Uživatelské jméno"
+msgstr "Gebruikersnaam"
+
+msgid "Variabilní symbol"
+msgstr "Betalingskenmerk"
+
+msgid "Vaše body brzy expirují ⏳"
+msgstr "Je punten verlopen binnenkort ⏳"
+
+msgid "Vaše objednávka"
+msgstr "Je bestelling"
+
+msgid ""
+"Vaše objednávka je zabalená a připravená k předání dopravci. Jakmile ji "
+"převezme, pošleme vám odkaz na sledování zásilky."
+msgstr ""
+"Je bestelling is ingepakt en klaar om aan de vervoerder te geven. Zodra hij "
+"is opgehaald, sturen we je een trackinglink."
+
+msgid "Vaše odměna brzy vyprší!"
+msgstr "Je beloning verloopt binnenkort!"
+
+msgid "Vaše odměna z věrnostního programu brzy vyprší."
+msgstr "Je beloning uit het spaarprogramma verloopt binnenkort."
+
+msgid ""
+"Vaše odměna z věrnostního programu brzy vyprší. Využijte ji při příští "
+"objednávce, dokud platí."
+msgstr ""
+"Je beloning uit het spaarprogramma verloopt binnenkort. Gebruik hem bij je "
+"volgende bestelling zolang hij geldig is."
+
+msgid "Vaše věrnostní body brzy vyprší – uplatněte je při nákupu."
+msgstr ""
+"Je spaarpunten verlopen binnenkort – gebruik ze bij je volgende aankoop."
+
+msgid ""
+"Vaši objednávku jsme zrušili. Pokud jste ji už zaplatili, peníze vám vrátíme"
+" stejnou cestou, jakou jste platili."
+msgstr ""
+"We hebben je bestelling geannuleerd. Heb je al betaald, dan storten we het "
+"geld terug via dezelfde betaalmethode."
+
+msgid "Ve věrnostním programu jste postoupili na vyšší úroveň."
+msgstr "Je hebt een hoger niveau bereikt in ons spaarprogramma."
+
+msgid "Ve věrnostním programu na vás čeká nová odměna."
+msgstr "In het spaarprogramma wacht een nieuwe beloning op je."
+
+msgid "Vracíme"
+msgstr "Terugbetaling"
+
+msgid "Vracíme vám peníze"
+msgstr "We betalen je geld terug"
+
+msgid "Vracíme vám peníze za objednávku č. {order_number}"
+msgstr "Terugbetaling voor bestelling #{order_number}"
+
+msgid "Vrácená objednávka %s"
+msgstr "Teruggestuurde bestelling %s"
+
+msgid "Vybrali jsme k tomu, co jste si objednali."
+msgstr "Gekozen bij wat je hebt besteld."
+
+msgid "Váš účet je připravený"
+msgstr "Je account is klaar"
+
+msgid "Váš účet na %s je připravený."
+msgstr "Je account bij %s is klaar."
+
+msgid "Vítejte na %s"
+msgstr "Welkom bij %s"
+
+msgid "Všechno nejlepší k narozeninám 🎂"
+msgstr "Gefeliciteerd met je verjaardag 🎂"
+
+msgid ""
+"Všechno nejlepší k narozeninám! Jako poděkování za vaši přízeň jsme vám ve "
+"věrnostním programu připravili dárek."
+msgstr ""
+"Gefeliciteerd met je verjaardag! Als dank voor je trouw hebben we in het "
+"spaarprogramma een cadeau voor je klaargezet."
+
+msgid "Všechno nejlepší!"
+msgstr "Gefeliciteerd!"
+
+msgid ""
+"Za nákupy na %s dostáváte body do věrnostního programu a při další "
+"objednávce je můžete uplatnit."
+msgstr ""
+"Voor je aankopen bij %s spaar je punten die je bij je volgende bestelling "
+"kunt gebruiken."
+
+msgid "Zaplatit objednávku"
+msgstr "Bestelling betalen"
+
+msgid "Zaplatit znovu"
+msgstr "Opnieuw betalen"
+
+msgid "Zobrazit objednávku"
+msgstr "Bestelling bekijken"
+
+msgid "Zobrazit výhody"
+msgstr "Voordelen bekijken"
+
+msgid "Zpráva od %s"
+msgstr "Bericht van %s"
+
+msgid "Zrušená objednávka č. {order_number}"
+msgstr "Geannuleerde bestelling #{order_number}"
+
+msgid ""
+"Zásilka je připravená na výdejním místě. Vyzvedněte si ji prosím co nejdříve"
+" – po uplynutí úložní doby se vrací zpět k nám."
+msgstr ""
+"Je pakket ligt klaar bij het afhaalpunt. Haal het zo snel mogelijk op – na "
+"de bewaartermijn wordt het naar ons teruggestuurd."
+
+msgid "Zásilka se vrátila"
+msgstr "Pakket teruggestuurd"
+
+msgid "Zásilka čeká na výdejním místě."
+msgstr "Je pakket wacht bij het afhaalpunt."
+
+msgid "Zásilku převzal dopravce. Sledujte ji online."
+msgstr "De vervoerder heeft je pakket. Volg het online."
+
+msgid ""
+"Zásilku se bohužel nepodařilo doručit a vrátila se zpět k nám na sklad."
+msgstr ""
+"Helaas konden we je pakket niet bezorgen en is het teruggestuurd naar ons "
+"magazijn."
+
+msgid "Zásilku se nepodařilo doručit. Domluvme se, co dál."
+msgstr ""
+"We konden je pakket niet bezorgen. Laten we afspreken hoe het verder moet."
+
+msgid "Získali jste odměnu ve věrnostním programu"
+msgstr "Je hebt een beloning in het spaarprogramma verdiend"
+
+msgid ""
+"Získali jste odměnu ve věrnostním programu. Uplatníte ji při příští "
+"objednávce."
+msgstr ""
+"Je hebt een beloning in het spaarprogramma verdiend. Je kunt hem bij je "
+"volgende bestelling gebruiken."
+
+msgid "Získali jste věrnostní body za svou objednávku!"
+msgstr "Je hebt spaarpunten verdiend met je bestelling!"
+
+msgid "očekáváme %s"
+msgstr "verwacht %s"
+
+msgid "v nejbližších dnech"
+msgstr "binnen enkele dagen"
+
+msgid "Čekáme na vaši platbu"
+msgstr "We wachten op je betaling"
+
+msgid ""
+"Část vašich věrnostních bodů brzy vyprší. Uplatněte je při příštím nákupu, "
+"dokud platí."
+msgstr ""
+"Een deel van je spaarpunten verloopt binnenkort. Gebruik ze bij je volgende "
+"aankoop zolang ze geldig zijn."
+
+msgid "č. %s"
+msgstr "#%s"

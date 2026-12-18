@@ -64,8 +64,8 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 		return new WP_Error( 'zg_no_email', 'E-mail „' . $email_id . '“ na webu není zaregistrovaný.' );
 	}
 
-	$locales = array( 'cs' => 'cs_CZ', 'en' => 'en_US', 'ru' => 'ru_RU' );
-	if ( $lang && isset( $locales[ $lang ] ) ) {
+	$locales = array( $lang => zg_emails_lang_locale( $lang ) );
+	if ( $lang && '' !== $locales[ $lang ] ) {
 		do_action( 'wpml_switch_language', $lang );
 		switch_to_locale( $locales[ $lang ] );
 		add_filter( 'locale', $zg_force = static fn() => $locales[ $lang ], 999 );
@@ -77,8 +77,8 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 		// WPLoyalty: objekt = kampaň, objednávka v $email->order; {wlr_…} doplníme ukázkovými hodnotami.
 		$email->object = null;
 		$email->order  = $order;
-		$email->lang   = $lang ?: 'cs';
-		$labels        = array( 'cs' => 'bodů', 'en' => 'points', 'ru' => 'баллов' );
+		$email->lang   = $lang ?: zg_emails_default_lang();
+		$labels        = array( 'cs' => 'bodů', 'en' => 'points', 'ru' => 'баллов', 'sk' => 'bodov', 'de' => 'Punkte', 'nl' => 'punten' );
 		$email->placeholders = array_merge(
 			(array) $email->placeholders,
 			array(
@@ -112,7 +112,7 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 		$email->reset_key          = 'UKAZKA';
 		$email->password_generated = false;
 		$email->set_password_url   = '';
-		$email->lang               = $lang ?: 'cs'; // v ostrém provozu jazyk určí stránka, na které se zákazník registruje / žádá o heslo
+		$email->lang               = $lang ?: zg_emails_default_lang(); // v ostrém provozu jazyk určí stránka, na které se zákazník registruje / žádá o heslo
 	}
 	if ( 'customer_note' === $email_id ) {
 		$email->customer_note = __( 'Ukázka poznámky k objednávce – takto se zobrazí text, který napíšete do poznámky pro zákazníka.', 'bombora-email-bg-style' );
@@ -206,15 +206,15 @@ function zg_emails_preview_page(): void {
 
 	$types   = zg_emails_preview_types();
 	$email   = isset( $_REQUEST['email'] ) ? sanitize_key( wp_unslash( $_REQUEST['email'] ) ) : 'on_the_road'; // phpcs:ignore WordPress.Security.NonceVerification
-	$lang    = isset( $_REQUEST['lang'] ) ? sanitize_key( wp_unslash( $_REQUEST['lang'] ) ) : 'cs'; // phpcs:ignore WordPress.Security.NonceVerification
+	$lang    = isset( $_REQUEST['lang'] ) ? sanitize_key( wp_unslash( $_REQUEST['lang'] ) ) : zg_emails_default_lang(); // phpcs:ignore WordPress.Security.NonceVerification
 	$order   = isset( $_REQUEST['order'] ) ? absint( $_REQUEST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 	$to      = isset( $_REQUEST['to'] ) ? sanitize_email( wp_unslash( $_REQUEST['to'] ) ) : wp_get_current_user()->user_email; // phpcs:ignore WordPress.Security.NonceVerification
-	$message = '';
+	$message = isset( $_GET['zg_saved'] ) ? 'Nastavení e-shopu uloženo.' : ''; // phpcs:ignore WordPress.Security.NonceVerification
 
 	// E-mail se vykreslí v jazyce objednávky (WPML) → bez zadaného ID vezmeme poslední objednávku ve zvoleném jazyce.
 	if ( ! $order || ! empty( $_REQUEST['auto'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 		$query = array( 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'status' => array( 'wc-completed', 'wc-processing', 'wc-arrival-shipment', 'wc-zabaleno' ) );
-		if ( 'cs' !== $lang ) {
+		if ( zg_emails_default_lang() !== $lang ) {
 			$query['meta_key']   = 'wpml_language'; // phpcs:ignore WordPress.DB.SlowDBQuery
 			$query['meta_value'] = $lang; // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
@@ -258,7 +258,7 @@ function zg_emails_preview_page(): void {
 			</label>
 			<label>Jazyk<br />
 				<select name="lang" id="zg-lang">
-					<?php foreach ( array( 'cs' => 'Čeština', 'en' => 'English', 'ru' => 'Русский' ) as $code => $label ) : ?>
+					<?php foreach ( zg_emails_preview_langs() as $code => $label ) : ?>
 						<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $lang, $code ); ?>><?php echo esc_html( $label ); ?></option>
 					<?php endforeach; ?>
 				</select>
@@ -270,7 +270,103 @@ function zg_emails_preview_page(): void {
 			<button type="submit" name="zg_send" value="1" class="button button-primary">Poslat testovací e-mail</button>
 		</form>
 		<p>Objednávka <strong>#<?php echo esc_html( $order ); ?></strong>, jazyk objednávky: <strong><?php echo esc_html( $order_lang ?: '?' ); ?></strong>. E-mail se vždy vykreslí v jazyce objednávky (WPML) – pro test RU/EN zaškrtněte „Najít objednávku v jazyce“.</p>
+		<?php zg_emails_settings_form(); ?>
 		<iframe id="zg-preview-frame" src="<?php echo esc_url( $raw ); ?>" style="width:720px;max-width:100%;height:1400px;border:1px solid #ddd;background:#fff;"></iframe>
 	</div>
 	<?php
 }
+
+
+/**
+ * Výchozí jazyk webu (WPML, jinak locale webu).
+ */
+function zg_emails_default_lang(): string {
+	$def = apply_filters( 'wpml_default_language', null );
+	return $def ? (string) $def : substr( (string) get_locale(), 0, 2 );
+}
+
+/**
+ * Jazyky do náhledu: aktivní jazyky WPML, jinak jazyk webu.
+ */
+function zg_emails_preview_langs(): array {
+	$active = apply_filters( 'wpml_active_languages', null, array( 'skip_missing' => 0 ) );
+	if ( is_array( $active ) && $active ) {
+		$out = array();
+		foreach ( $active as $code => $l ) {
+			$out[ $code ] = (string) ( $l['native_name'] ?? $code );
+		}
+		return $out;
+	}
+	$code = zg_emails_default_lang();
+	return array( $code => (string) get_locale() );
+}
+
+/**
+ * Formulář „Nastavení e-shopu“ (logo, název, odpovědní e-mail, sítě, recenze).
+ */
+function zg_emails_settings_form(): void {
+	$set   = zg_email_settings();
+	$saved = get_option( 'zg_emails_settings', array() );
+	$f     = array(
+		'logo'       => array( 'Logo (URL PNG/JPG, tmavé na bílou lištu; prázdné = název textem)', 'url' ),
+		'logo_width' => array( 'Šířka loga v e-mailu (px)', 'number' ),
+		'shop_name'  => array( 'Název obchodu v e-mailech', 'text' ),
+		'company'    => array( 'Provozovatel (patička)', 'text' ),
+		'email'      => array( 'E-mail pro odpovědi zákazníků (Reply-To)', 'email' ),
+		'facebook'   => array( 'Facebook (URL, „-“ = nezobrazovat)', 'text' ),
+		'instagram'  => array( 'Instagram (URL, „-“ = nezobrazovat)', 'text' ),
+		'review'     => array( 'Tlačítko „Ohodnotit nákup“ (URL, prázdné = bez tlačítka)', 'text' ),
+		'loyalty'    => array( 'Stránka „Jak věrnostní program funguje“ (URL, jen s WPLoyalty)', 'text' ),
+	);
+	?>
+	<details style="margin:0 0 16px;max-width:720px;" <?php echo empty( $saved ) ? 'open' : ''; ?>>
+		<summary style="cursor:pointer;font-weight:600;">Nastavení e-shopu (logo, název, odkazy)</summary>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:10px;">
+			<input type="hidden" name="action" value="zg_emails_save_settings" />
+			<?php wp_nonce_field( 'zg_emails_save_settings' ); ?>
+			<table class="form-table" role="presentation">
+				<?php foreach ( $f as $key => $meta ) : ?>
+					<tr>
+						<th scope="row"><label for="zg-set-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $meta[0] ); ?></label></th>
+						<td><input class="regular-text" type="<?php echo esc_attr( 'number' === $meta[1] ? 'number' : 'text' ); ?>" id="zg-set-<?php echo esc_attr( $key ); ?>" name="zg[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( (string) ( $saved[ $key ] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( (string) $set[ $key ] ); ?>" /></td>
+					</tr>
+				<?php endforeach; ?>
+			</table>
+			<p class="description">Prázdné pole = výchozí hodnota (šedě). Obchodní podmínky v patičce se berou ze stránky ve WooCommerce → Nastavení → Pokročilé.</p>
+			<?php submit_button( 'Uložit nastavení e-shopu' ); ?>
+		</form>
+	</details>
+	<?php
+}
+
+add_action(
+	'admin_post_zg_emails_save_settings',
+	static function () {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( 'Forbidden', 403 );
+		}
+		check_admin_referer( 'zg_emails_save_settings' );
+		$in  = isset( $_POST['zg'] ) && is_array( $_POST['zg'] ) ? wp_unslash( $_POST['zg'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$out = array();
+		foreach ( array( 'logo', 'shop_name', 'company', 'email', 'facebook', 'instagram', 'review', 'loyalty', 'logo_width' ) as $k ) {
+			$v = trim( (string) ( $in[ $k ] ?? '' ) );
+			if ( '' === $v ) {
+				continue;
+			}
+			if ( '-' === $v ) {
+				$out[ $k ] = '-';
+			} elseif ( in_array( $k, array( 'logo', 'facebook', 'instagram', 'review', 'loyalty' ), true ) ) {
+				$out[ $k ] = esc_url_raw( $v );
+			} elseif ( 'email' === $k ) {
+				$out[ $k ] = sanitize_email( $v );
+			} elseif ( 'logo_width' === $k ) {
+				$out[ $k ] = max( 40, min( 240, absint( $v ) ) );
+			} else {
+				$out[ $k ] = sanitize_text_field( $v );
+			}
+		}
+		update_option( 'zg_emails_settings', $out, false );
+		wp_safe_redirect( admin_url( 'admin.php?page=zg-emails-preview&zg_saved=1' ) );
+		exit;
+	}
+);

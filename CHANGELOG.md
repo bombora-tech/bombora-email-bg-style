@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0] - 2026-12-18
+
+### Přidáno
+- **Více e-shopů:** *WooCommerce → Náhled e-mailů → Nastavení e-shopu* – logo (PNG/JPG), šířka loga, název obchodu, provozovatel, e-mail pro odpovědi, Facebook, Instagram, odkaz „Ohodnotit nákup“, stránka věrnostního programu. Prázdné pole = výchozí hodnota; bez loga se v hlavičce zobrazí název obchodu.
+- Překlady **SK (sk_SK), DE (de_DE), NL (nl_NL)**; varianty jazyka (de_DE_formal, nl_BE…) použijí stejný překlad.
+- Náhled e-mailů nabízí jazyky podle WPML (jinak jazyk webu).
+
+### Změněno
+- Obchodní podmínky v patičce = stránka nastavená ve WooCommerce (Pokročilé → Obchodní podmínky), v jazyce e-mailu.
+- Texty s názvem obchodu (předměty Nový účet / Obnovení hesla, poznámka, věrnostní program) používají název z nastavení místo pevného „zGruzie.cz“.
+- Tipy na věrnostní program jen na webech s WPLoyalty; tip na blog jen na webech s blogem.
+
 ## [1.3.0] - 2026-12-18
 
 ### Změněno

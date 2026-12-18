@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-zg_email_set_preheader( __( 'Váš účet na zGruzie.cz je připravený.', 'bombora-email-bg-style' ) );
+zg_email_set_preheader( sprintf( __( 'Váš účet na %s je připravený.', 'bombora-email-bg-style' ), zg_email_config()['shop_name'] ) );
 
 do_action( 'woocommerce_email_header', $email_heading, $email );
 ?>
@@ -30,11 +30,13 @@ if ( ! empty( $password_generated ) && ! empty( $set_password_url ) ) {
 	echo zg_email_button( wc_get_page_permalink( 'myaccount' ), __( 'Přejít do účtu', 'bombora-email-bg-style' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 }
 
-echo zg_email_tip_html( // phpcs:ignore WordPress.Security.EscapeOutput
-	__( 'Sbíráte body', 'bombora-email-bg-style' ),
-	__( 'Za nákupy na zGruzie.cz dostáváte body do věrnostního programu a při další objednávce je můžete uplatnit.', 'bombora-email-bg-style' ),
-	__( 'Jak věrnostní program funguje', 'bombora-email-bg-style' ),
-	zg_email_config()['loyalty']
-);
+if ( zg_email_has_loyalty() ) {
+	echo zg_email_tip_html( // phpcs:ignore WordPress.Security.EscapeOutput
+		__( 'Sbíráte body', 'bombora-email-bg-style' ),
+		sprintf( __( 'Za nákupy na %s dostáváte body do věrnostního programu a při další objednávce je můžete uplatnit.', 'bombora-email-bg-style' ), zg_email_config()['shop_name'] ),
+		__( 'Jak věrnostní program funguje', 'bombora-email-bg-style' ),
+		( zg_email_config()['loyalty'] ?: zg_email_loyalty_url() )
+	);
+}
 
 do_action( 'woocommerce_email_footer', $email );

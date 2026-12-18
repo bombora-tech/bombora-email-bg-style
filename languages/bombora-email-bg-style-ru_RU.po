@@ -78,9 +78,6 @@ msgstr "Мы подобрали к тому, что вы заказали."
 msgid "K vaší objednávce jsme připsali poznámku:"
 msgstr "Мы добавили комментарий к вашему заказу:"
 
-msgid "Zpráva od zGruzie.cz"
-msgstr "Сообщение от zGruzie.cz"
-
 msgid "Zobrazit objednávku"
 msgstr "Посмотреть заказ"
 
@@ -102,13 +99,6 @@ msgstr "Оплата"
 
 msgid "Sbíráte body"
 msgstr "Вы копите баллы"
-
-msgid ""
-"Za nákupy na zGruzie.cz dostáváte body do věrnostního programu a při další "
-"objednávce je můžete uplatnit."
-msgstr ""
-"За покупки на zGruzie.cz вы получаете баллы программы лояльности и можете "
-"использовать их при следующем заказе."
 
 msgid "Jak věrnostní program funguje"
 msgstr "Как работает программа лояльности"
@@ -212,9 +202,6 @@ msgstr "Возвращённый заказ %s"
 msgid "Napsat nám"
 msgstr "Написать нам"
 
-msgid "Nové body ve věrnostním programu zGruzie.cz"
-msgstr "Новые баллы в программе лояльности zGruzie.cz"
-
 msgid ""
 "Děkujeme za nákup. Body máte na účtu ve věrnostním programu a uplatnit je "
 "můžete při další objednávce."
@@ -222,25 +209,8 @@ msgstr ""
 "Спасибо за покупку. Баллы уже на вашем счёте программы лояльности, "
 "использовать их можно при следующем заказе."
 
-msgid "Připsáno"
-msgstr "Начислено"
-
-msgid "Celkem na účtu"
-msgstr "Всего на счёте"
-
 msgid "Uplatnit body"
 msgstr "Использовать баллы"
-
-msgid "Doporučte nás a získejte další body"
-msgstr "Порекомендуйте нас и получите больше баллов"
-
-msgid "Pošlete svůj odkaz přátelům – za jejich nákup získáte další body."
-msgstr ""
-"Отправьте свою ссылку друзьям – за их покупку вы получите дополнительные "
-"баллы."
-
-msgid "Váš odkaz pro přátele"
-msgstr "Ваша ссылка для друзей"
 
 msgid "Potvrzení objednávky č. {order_number}"
 msgstr "Подтверждение заказа №{order_number}"
@@ -411,14 +381,8 @@ msgstr ""
 "Часть ваших бонусных баллов скоро сгорит. Используйте их при следующей "
 "покупке, пока они действуют."
 
-msgid "Vyprší"
-msgstr "Сгорает"
-
 msgid "Platnost do"
 msgstr "Действует до"
-
-msgid "Nakoupit a uplatnit body"
-msgstr "Купить и использовать баллы"
 
 msgid "Vaše odměna z věrnostního programu brzy vyprší."
 msgstr "Ваша награда в программе лояльности скоро истечёт."
@@ -468,9 +432,6 @@ msgstr "Идеи для покупок"
 
 msgid "Body uplatníte jako slevu na cokoli z e-shopu."
 msgstr "Баллы можно использовать как скидку на любой товар в магазине."
-
-msgid "Váš účet na zGruzie.cz je připravený."
-msgstr "Ваш аккаунт на zGruzie.cz готов."
 
 msgid ""
 "Děkujeme za registraci. V účtu najdete své objednávky, adresy a věrnostní "
@@ -548,14 +509,8 @@ msgstr "Новый уровень"
 msgid "Zobrazit výhody"
 msgstr "Посмотреть преимущества"
 
-msgid "Vítejte na zGruzie.cz"
-msgstr "Добро пожаловать на zGruzie.cz"
-
 msgid "Váš účet je připravený"
 msgstr "Ваш аккаунт готов"
-
-msgid "Obnovení hesla na zGruzie.cz"
-msgstr "Сброс пароля на zGruzie.cz"
 
 msgid "Nastavte si nové heslo"
 msgstr "Установите новый пароль"
@@ -587,5 +542,56 @@ msgstr ""
 "QR-код ниже. Как только платёж поступит на наш счёт, мы пришлём вам письмо с"
 " подтверждением и начнём готовить заказ."
 
-msgid "VS"
-msgstr "VS"
+msgid "Neúspěšná platba – objednávka č. {order_number}"
+msgstr "Оплата не прошла – заказ №{order_number}"
+
+msgid "Nová objednávka"
+msgstr "Новый заказ"
+
+msgid "Nová objednávka č. {order_number}"
+msgstr "Новый заказ №{order_number}"
+
+msgid "Nové body ve věrnostním programu %s"
+msgstr "Новые баллы в программе лояльности %s"
+
+msgid "Objednávka zákazníka %s byla zrušena."
+msgstr "Заказ клиента %s отменён."
+
+msgid "Obnovení hesla na %s"
+msgstr "Сброс пароля на %s"
+
+msgid "Otevřít v administraci"
+msgstr "Открыть в админке"
+
+msgid ""
+"Platba za objednávku zákazníka %s neprošla. Objednávka čeká na novou platbu."
+msgstr "Оплата заказа клиента %s не прошла. Заказ ждёт новой оплаты."
+
+msgid "Přišla nová objednávka od zákazníka %s."
+msgstr "Новый заказ от %s."
+
+msgid ""
+"Ukázka poznámky k objednávce – takto se zobrazí text, který napíšete do "
+"poznámky pro zákazníka."
+msgstr ""
+"Пример комментария к заказу – так будет выглядеть текст, который вы напишете"
+" клиенту."
+
+msgid "Váš účet na %s je připravený."
+msgstr "Ваш аккаунт на %s готов."
+
+msgid "Vítejte na %s"
+msgstr "Добро пожаловать на %s"
+
+msgid ""
+"Za nákupy na %s dostáváte body do věrnostního programu a při další "
+"objednávce je můžete uplatnit."
+msgstr ""
+"За покупки на %s вы получаете бонусные баллы и можете использовать их при "
+"следующем заказе."
+
+msgid "Zpráva od %s"
+msgstr "Сообщение от %s"
+
+msgid "Zrušená objednávka č. {order_number}"
+msgstr "Отменённый заказ №{order_number}"

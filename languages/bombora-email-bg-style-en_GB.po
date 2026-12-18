@@ -79,9 +79,6 @@ msgstr "Picked to go with what you ordered."
 msgid "K vaší objednávce jsme připsali poznámku:"
 msgstr "We have added a note to your order:"
 
-msgid "Zpráva od zGruzie.cz"
-msgstr "Message from zGruzie.cz"
-
 msgid "Zobrazit objednávku"
 msgstr "View order"
 
@@ -103,13 +100,6 @@ msgstr "Payment"
 
 msgid "Sbíráte body"
 msgstr "You are collecting points"
-
-msgid ""
-"Za nákupy na zGruzie.cz dostáváte body do věrnostního programu a při další "
-"objednávce je můžete uplatnit."
-msgstr ""
-"Your purchases on zGruzie.cz earn points in our loyalty programme, which you"
-" can redeem on your next order."
 
 msgid "Jak věrnostní program funguje"
 msgstr "How the loyalty programme works"
@@ -212,9 +202,6 @@ msgstr "Returned order %s"
 msgid "Napsat nám"
 msgstr "Write to us"
 
-msgid "Nové body ve věrnostním programu zGruzie.cz"
-msgstr "New points in the zGruzie.cz loyalty programme"
-
 msgid ""
 "Děkujeme za nákup. Body máte na účtu ve věrnostním programu a uplatnit je "
 "můžete při další objednávce."
@@ -222,23 +209,8 @@ msgstr ""
 "Thank you for your purchase. The points are in your loyalty account and you "
 "can redeem them on your next order."
 
-msgid "Připsáno"
-msgstr "Added"
-
-msgid "Celkem na účtu"
-msgstr "Total balance"
-
 msgid "Uplatnit body"
 msgstr "Redeem points"
-
-msgid "Doporučte nás a získejte další body"
-msgstr "Recommend us and earn more points"
-
-msgid "Pošlete svůj odkaz přátelům – za jejich nákup získáte další body."
-msgstr "Send your link to friends – you earn more points when they buy."
-
-msgid "Váš odkaz pro přátele"
-msgstr "Your link for friends"
 
 msgid "Potvrzení objednávky č. {order_number}"
 msgstr "Order confirmation #{order_number}"
@@ -411,14 +383,8 @@ msgstr ""
 "Some of your loyalty points will expire soon. Use them on your next purchase"
 " while they are still valid."
 
-msgid "Vyprší"
-msgstr "Expiring"
-
 msgid "Platnost do"
 msgstr "Valid until"
-
-msgid "Nakoupit a uplatnit body"
-msgstr "Shop and use points"
 
 msgid "Vaše odměna z věrnostního programu brzy vyprší."
 msgstr "Your loyalty reward will expire soon."
@@ -468,9 +434,6 @@ msgstr "Shopping ideas"
 
 msgid "Body uplatníte jako slevu na cokoli z e-shopu."
 msgstr "You can use your points as a discount on anything in our shop."
-
-msgid "Váš účet na zGruzie.cz je připravený."
-msgstr "Your zGruzie.cz account is ready."
 
 msgid ""
 "Děkujeme za registraci. V účtu najdete své objednávky, adresy a věrnostní "
@@ -546,14 +509,8 @@ msgstr "New level"
 msgid "Zobrazit výhody"
 msgstr "See benefits"
 
-msgid "Vítejte na zGruzie.cz"
-msgstr "Welcome to zGruzie.cz"
-
 msgid "Váš účet je připravený"
 msgstr "Your account is ready"
-
-msgid "Obnovení hesla na zGruzie.cz"
-msgstr "Password reset at zGruzie.cz"
 
 msgid "Nastavte si nové heslo"
 msgstr "Set a new password"
@@ -586,5 +543,58 @@ msgstr ""
 "reaches our account, we will send you a confirmation email and start "
 "preparing your order."
 
-msgid "VS"
-msgstr "Reference"
+msgid "Neúspěšná platba – objednávka č. {order_number}"
+msgstr "Payment failed – order #{order_number}"
+
+msgid "Nová objednávka"
+msgstr "New order"
+
+msgid "Nová objednávka č. {order_number}"
+msgstr "New order #{order_number}"
+
+msgid "Nové body ve věrnostním programu %s"
+msgstr "New points in the %s loyalty programme"
+
+msgid "Objednávka zákazníka %s byla zrušena."
+msgstr "The order from %s has been cancelled."
+
+msgid "Obnovení hesla na %s"
+msgstr "Password reset at %s"
+
+msgid "Otevřít v administraci"
+msgstr "Open in admin"
+
+msgid ""
+"Platba za objednávku zákazníka %s neprošla. Objednávka čeká na novou platbu."
+msgstr ""
+"Payment for the order from %s failed. The order is waiting for a new "
+"payment."
+
+msgid "Přišla nová objednávka od zákazníka %s."
+msgstr "New order from %s."
+
+msgid ""
+"Ukázka poznámky k objednávce – takto se zobrazí text, který napíšete do "
+"poznámky pro zákazníka."
+msgstr ""
+"Sample order note – this is how the text you write as a customer note will "
+"be shown."
+
+msgid "Váš účet na %s je připravený."
+msgstr "Your %s account is ready."
+
+msgid "Vítejte na %s"
+msgstr "Welcome to %s"
+
+msgid ""
+"Za nákupy na %s dostáváte body do věrnostního programu a při další "
+"objednávce je můžete uplatnit."
+msgstr ""
+"You earn loyalty points for your purchases at %s and can redeem them on your"
+" next order."
+
+msgid "Zpráva od %s"
+msgstr "Message from %s"
+
+msgid "Zrušená objednávka č. {order_number}"
+msgstr "Cancelled order #{order_number}"

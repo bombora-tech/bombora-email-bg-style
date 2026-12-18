@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-zg_email_set_preheader( __( 'Nové body ve věrnostním programu zGruzie.cz', 'bombora-email-bg-style' ) );
+zg_email_set_preheader( sprintf( __( 'Nové body ve věrnostním programu %s', 'bombora-email-bg-style' ), zg_email_config()['shop_name'] ) );
 
 do_action( 'woocommerce_email_header', $email_heading, $email );
 ?>

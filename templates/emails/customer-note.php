@@ -21,7 +21,7 @@ do_action( 'woocommerce_email_header', $email_heading, $email );
 <p class="zg-lead"><?php esc_html_e( 'K vaší objednávce jsme připsali poznámku:', 'bombora-email-bg-style' ); ?></p>
 
 <table role="presentation" class="zg-note" width="100%" cellpadding="0" cellspacing="0"><tr><td class="zg-note-inner">
-	<p class="zg-box-label"><?php esc_html_e( 'Zpráva od zGruzie.cz', 'bombora-email-bg-style' ); ?></p>
+	<p class="zg-box-label"><?php echo esc_html( sprintf( __( 'Zpráva od %s', 'bombora-email-bg-style' ), zg_email_config()['shop_name'] ) ); ?></p>
 	<div class="zg-note-text"><?php echo wp_kses_post( wpautop( wptexturize( make_clickable( $customer_note ) ) ) ); ?></div>
 </td></tr></table>
 

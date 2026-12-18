@@ -27,11 +27,13 @@ echo zg_email_timeline_html( $order, 'shipped', $GLOBALS['zg_email_eta_text'] ??
 $zg_compact = true;
 include __DIR__ . '/_order-summary.php';
 
-echo zg_email_tip_html( // phpcs:ignore WordPress.Security.EscapeOutput
-	__( 'Než balík dorazí', 'bombora-email-bg-style' ),
-	__( 'Na blogu najdete recepty z gruzínské kuchyně a tipy, k čemu podávat gruzínské víno.', 'bombora-email-bg-style' ),
-	__( 'Přečíst na blogu', 'bombora-email-bg-style' ),
-	$zg_cfg['blog']
-);
+if ( ! empty( $zg_cfg['blog'] ) ) {
+	echo zg_email_tip_html( // phpcs:ignore WordPress.Security.EscapeOutput
+		__( 'Než balík dorazí', 'bombora-email-bg-style' ),
+		__( 'Na blogu najdete recepty z gruzínské kuchyně a tipy, k čemu podávat gruzínské víno.', 'bombora-email-bg-style' ),
+		__( 'Přečíst na blogu', 'bombora-email-bg-style' ),
+		$zg_cfg['blog']
+	);
+}
 
 do_action( 'woocommerce_email_footer', $email );

@@ -48,7 +48,11 @@ $GLOBALS['zg_email_eta_text'] = $zg_eta; // pro časovou osu v šabloně
 								<tr>
 									<td valign="middle" class="zg-header-logo">
 										<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank">
-											<img src="<?php echo esc_url( $zg_cfg['logo'] ); ?>" alt="<?php echo esc_attr( $zg_cfg['shop_name'] ); ?>" width="96" class="zg-logo" />
+											<?php if ( ! empty( $zg_cfg['logo'] ) ) : ?>
+												<img src="<?php echo esc_url( $zg_cfg['logo'] ); ?>" alt="<?php echo esc_attr( $zg_cfg['shop_name'] ); ?>" width="<?php echo (int) ( $zg_cfg['logo_width'] ?? 96 ); ?>" class="zg-logo" style="width:<?php echo (int) ( $zg_cfg['logo_width'] ?? 96 ); ?>px;max-width:<?php echo (int) ( $zg_cfg['logo_width'] ?? 96 ); ?>px;" />
+											<?php else : ?>
+												<span class="zg-logo-text" style="font-size:18px;font-weight:800;color:#33352F;text-decoration:none;"><?php echo esc_html( $zg_cfg['shop_name'] ); ?></span>
+											<?php endif; ?>
 										</a>
 									</td>
 									<td valign="middle" align="right" class="zg-header-order">
