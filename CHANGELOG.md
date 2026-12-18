@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.7] - 2026-12-18
+
+### Opraveno
+- Blok „Sledování zásilky“ z Flash Services se v e-mailech nevypisuje (sledování zobrazují šablony v jazyce e-mailu).
+
 ## [1.6.6] - 2026-12-18
 
 ### Opraveno

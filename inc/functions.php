@@ -956,3 +956,26 @@ add_filter(
 	20,
 	2
 );
+
+/**
+ * Sledování zásilky vypisují naše šablony samy (Na cestě / K vyzvednutí, v jazyce e-mailu) →
+ * blok „Sledování zásilky“ z pluginu Flash Services v e-mailech nevypisujeme (byl jen česky a duplicitně).
+ */
+add_action(
+	'woocommerce_email_order_meta',
+	static function () {
+		global $wp_filter;
+		if ( empty( $wp_filter['woocommerce_email_order_meta'] ) ) {
+			return;
+		}
+		foreach ( $wp_filter['woocommerce_email_order_meta']->callbacks as $prio => $cbs ) {
+			foreach ( $cbs as $cb ) {
+				$f = $cb['function'];
+				if ( is_array( $f ) && is_object( $f[0] ) && 'Flash_Services_Order_Tracking' === get_class( $f[0] ) ) {
+					remove_action( 'woocommerce_email_order_meta', $f, $prio );
+				}
+			}
+		}
+	},
+	1
+);
