@@ -1,0 +1,295 @@
+<?php
+/**
+ * Plugin Name:       Email BG Style
+ * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
+ * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU. Modul Bombora Manageru.
+ * Version:           1.3.0
+ * Author:            Bombora group s.r.o.
+ * Text Domain:       bombora-email-bg-style
+ * Domain Path:       /languages
+ * Requires Plugins:  woocommerce
+ * WC requires at least: 9.0
+ *
+ * @package Bombora\EmailBGStyle
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'ZG_EMAILS_VERSION', '1.3.0' );
+define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
+define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
+
+require_once ZG_EMAILS_DIR . 'inc/functions.php';
+
+if ( is_admin() ) {
+	require_once ZG_EMAILS_DIR . 'inc/admin-preview.php';
+}
+
+/**
+ * Překlady (CS je výchozí text v kódu; EN/RU v languages/).
+ *
+ * E-maily se často posílají z administrace (změna stavu), kde je čeština, a WPML pro e-mail
+ * přepíná jazyk zákazníka. Proto se překlad načítá podle aktuálního get_locale() znovu
+ * při každé změně jazyka a před vykreslením e-mailu.
+ */
+function zg_emails_load_textdomain(): void {
+	// Během skládání e-mailu platí jazyk objednávky (WPML) – nezávisle na tom, co mezitím přepne WPML/WooCommerce.
+	$locale = (string) ( $GLOBALS['zg_email_force_locale'] ?? '' );
+	if ( '' === $locale ) {
+		$locale = (string) get_locale();
+	}
+
+	// switch_to_locale() / restore_current_locale() smaže všechny načtené překlady → kontrolujeme i skutečný stav.
+	if ( ( $GLOBALS['zg_emails_locale'] ?? '' ) === $locale && ( 0 === strpos( $locale, 'cs' ) || is_textdomain_loaded( 'bombora-email-bg-style' ) ) ) {
+		return;
+	}
+
+	unload_textdomain( 'bombora-email-bg-style', true );
+
+	$file = ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-' . $locale . '.mo';
+	if ( ! file_exists( $file ) && 0 === strpos( $locale, 'en' ) ) {
+		$file = ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-en_US.mo';
+	}
+	if ( file_exists( $file ) ) {
+		load_textdomain( 'bombora-email-bg-style', $file, $locale );
+	}
+
+	$GLOBALS['zg_emails_locale'] = $locale;
+}
+
+/**
+ * Locale podle jazyka objednávky (WPML meta wpml_language): cs → cs_CZ, en → en_US, ru → ru_RU.
+ */
+function zg_emails_order_locale( $order ): string {
+	if ( ! ( $order instanceof WC_Order ) ) {
+		return '';
+	}
+	$map  = array( 'cs' => 'cs_CZ', 'en' => 'en_US', 'ru' => 'ru_RU' );
+	$lang = (string) $order->get_meta( 'wpml_language' );
+
+	return $map[ $lang ] ?? '';
+}
+
+/**
+ * Jazyk e-mailu: objednávka ($object / $email->order u WPLoyalty), jinak $email->lang (WPLoyalty u e-mailů bez objednávky).
+ */
+function zg_emails_use_email_locale( $email, $object = null ): void {
+	$order = $object instanceof WC_Order ? $object : ( ( is_object( $email ) && ( $email->object ?? null ) instanceof WC_Order ) ? $email->object : ( ( is_object( $email ) && ( $email->order ?? null ) instanceof WC_Order ) ? $email->order : null ) );
+	if ( $order ) {
+		zg_emails_use_order_locale( $order );
+		return;
+	}
+	$map  = array( 'cs' => 'cs_CZ', 'en' => 'en_US', 'ru' => 'ru_RU' );
+	$lang = is_object( $email ) && ! empty( $email->lang ) ? substr( (string) $email->lang, 0, 2 ) : '';
+	if ( isset( $map[ $lang ] ) ) {
+		$GLOBALS['zg_email_force_locale'] = $map[ $lang ];
+	}
+	zg_emails_load_textdomain();
+}
+
+/**
+ * Zapne jazyk objednávky pro skládaný e-mail.
+ */
+function zg_emails_use_order_locale( $order ): void {
+	$locale = zg_emails_order_locale( $order );
+	if ( '' !== $locale ) {
+		$GLOBALS['zg_email_force_locale'] = $locale;
+	}
+	zg_emails_load_textdomain();
+}
+
+add_action( 'init', 'zg_emails_load_textdomain', 1 );
+add_action( 'change_locale', 'zg_emails_load_textdomain' );
+add_action( 'wpml_language_has_switched', 'zg_emails_load_textdomain' );
+add_action( 'woocommerce_email_setup_locale', 'zg_emails_load_textdomain', 99 );
+add_action( 'woocommerce_email_restore_locale', 'zg_emails_load_textdomain', 99 );
+add_action( 'woocommerce_email_header', 'zg_emails_load_textdomain', 0 );
+add_action( 'woocommerce_email_footer', 'zg_emails_load_textdomain', 0 );
+// Vynucený jazyk platí, dokud se e-mail neodešle (WooCommerce obsah e-mailu někdy skládá víckrát).
+// Po odeslání ho zrušíme, aby se nepřenesl do dalšího e-mailu v tomtéž požadavku.
+add_action(
+	'woocommerce_email_sent',
+	static function () {
+		unset( $GLOBALS['zg_email_force_locale'] );
+	},
+	999
+);
+add_filter(
+	'woocommerce_mail_callback_params',
+	static function ( $params ) {
+		zg_emails_load_textdomain();
+		return $params;
+	},
+	1
+);
+
+/**
+ * Šablony e-mailů z pluginu mají přednost před šablonou WooCommerce, child šablonou i pluginy (Bombora Order Statuses, WPLoyalty).
+ * Jen HTML e-maily (emails/…), ne textové (emails/plain/…).
+ */
+add_filter(
+	'wc_get_template',
+	static function ( $template, $template_name ) {
+		if ( 0 !== strpos( (string) $template_name, 'emails/' ) || false !== strpos( (string) $template_name, 'emails/plain/' ) ) {
+			return $template;
+		}
+
+		$file = ZG_EMAILS_DIR . 'templates/emails/' . basename( (string) $template_name );
+		zg_emails_load_textdomain(); // každá část e-mailu (hlavička, položky, patička) znovu ověří překlady
+
+		return ( '_' !== basename( $file )[0] && file_exists( $file ) ) ? $file : $template;
+	},
+	50,
+	2
+);
+
+/**
+ * Předměty a nadpisy e-mailů jsou v kódu (překládají se s pluginem do EN/RU).
+ * Pole ve WooCommerce → Nastavení → E-maily se pro tyto e-maily nepoužijí.
+ */
+function zg_emails_texts(): array {
+	return array(
+		'customer_processing_order' => array(
+			'subject' => __( 'Potvrzení objednávky č. {order_number}', 'bombora-email-bg-style' ),
+			'heading' => __( 'Děkujeme za objednávku', 'bombora-email-bg-style' ),
+		),
+		'packed_order'              => array(
+			'subject' => __( 'Objednávka č. {order_number} je zabalená', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka je zabalená', 'bombora-email-bg-style' ),
+		),
+		'on_the_road'               => array(
+			'subject' => __( 'Objednávka č. {order_number} je na cestě', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka je na cestě', 'bombora-email-bg-style' ),
+		),
+		'ready_to_pick'             => array(
+			'subject' => __( 'Objednávka č. {order_number} čeká na vyzvednutí', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka čeká na vyzvednutí', 'bombora-email-bg-style' ),
+		),
+		'customer_completed_order'  => array(
+			'subject' => __( 'Objednávka č. {order_number} je doručená', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka je doručená', 'bombora-email-bg-style' ),
+		),
+		'customer_on_hold_order'    => array(
+			'subject' => __( 'Objednávka č. {order_number} čeká na platbu', 'bombora-email-bg-style' ),
+			'heading' => __( 'Čekáme na vaši platbu', 'bombora-email-bg-style' ),
+		),
+		'customer_cancelled_order'  => array(
+			'subject' => __( 'Objednávka č. {order_number} byla zrušena', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka byla zrušena', 'bombora-email-bg-style' ),
+		),
+		'customer_refunded_order'   => array(
+			'subject' => __( 'Vracíme vám peníze za objednávku č. {order_number}', 'bombora-email-bg-style' ),
+			'heading' => __( 'Vracíme vám peníze', 'bombora-email-bg-style' ),
+		),
+		'customer_failed_order'     => array(
+			'subject' => __( 'Platba za objednávku č. {order_number} neprošla', 'bombora-email-bg-style' ),
+			'heading' => __( 'Platba neprošla', 'bombora-email-bg-style' ),
+		),
+		'customer_invoice'          => array(
+			'subject' => __( 'Podrobnosti objednávky č. {order_number}', 'bombora-email-bg-style' ),
+			'heading' => __( 'Podrobnosti objednávky', 'bombora-email-bg-style' ),
+		),
+		'wlr_earn_point_email'      => array(
+			'subject' => __( 'Získali jste věrnostní body za svou objednávku!', 'bombora-email-bg-style' ),
+			'heading' => __( 'Sleva při dalším nákupu', 'bombora-email-bg-style' ),
+		),
+		'wlr_expire_email'          => array(
+			'subject' => __( 'Vaše odměna brzy vyprší!', 'bombora-email-bg-style' ),
+			'heading' => __( 'Nepromeškejte svou odměnu! Platnost brzy skončí ⏳', 'bombora-email-bg-style' ),
+		),
+		'wlr_point_expire_email'    => array(
+			'subject' => __( 'Vaše body brzy expirují ⏳', 'bombora-email-bg-style' ),
+			'heading' => __( 'Nezmeškejte svou odměnu!', 'bombora-email-bg-style' ),
+		),
+		'customer_new_account'      => array(
+			'subject' => __( 'Vítejte na zGruzie.cz', 'bombora-email-bg-style' ),
+			'heading' => __( 'Váš účet je připravený', 'bombora-email-bg-style' ),
+		),
+		'customer_reset_password'   => array(
+			'subject' => __( 'Obnovení hesla na zGruzie.cz', 'bombora-email-bg-style' ),
+			'heading' => __( 'Nastavte si nové heslo', 'bombora-email-bg-style' ),
+		),
+		'wlr_earn_reward_email'     => array(
+			'subject' => __( 'Získali jste odměnu ve věrnostním programu', 'bombora-email-bg-style' ),
+			'heading' => __( 'Máte novou odměnu', 'bombora-email-bg-style' ),
+		),
+		'wlr_birthday_email'        => array(
+			'subject' => __( 'Všechno nejlepší k narozeninám 🎂', 'bombora-email-bg-style' ),
+			'heading' => __( 'Všechno nejlepší!', 'bombora-email-bg-style' ),
+		),
+		'wlr_new_level_email'       => array(
+			'subject' => __( 'Postoupili jste na vyšší úroveň věrnostního programu', 'bombora-email-bg-style' ),
+			'heading' => __( 'Gratulujeme k nové úrovni', 'bombora-email-bg-style' ),
+		),
+		'new_order'                 => array(
+			'subject' => __( 'Nová objednávka č. {order_number}', 'bombora-email-bg-style' ),
+			'heading' => __( 'Nová objednávka', 'bombora-email-bg-style' ),
+		),
+		'cancelled_order'           => array(
+			'subject' => __( 'Zrušená objednávka č. {order_number}', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka byla zrušena', 'bombora-email-bg-style' ),
+		),
+		'failed_order'              => array(
+			'subject' => __( 'Neúspěšná platba – objednávka č. {order_number}', 'bombora-email-bg-style' ),
+			'heading' => __( 'Platba neprošla', 'bombora-email-bg-style' ),
+		),
+		'returned_order'            => array(
+			'subject' => __( 'Objednávka {order_number} se vrátila zpět k nám', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka se vrátila zpět k nám', 'bombora-email-bg-style' ),
+		),
+		'customer_note'             => array(
+			'subject' => __( 'Poznámka k objednávce č. {order_number}', 'bombora-email-bg-style' ),
+			'heading' => __( 'Máme pro vás zprávu k objednávce', 'bombora-email-bg-style' ),
+		),
+	);
+}
+
+foreach ( array( 'subject', 'heading' ) as $zg_field ) {
+	// Faktura má pro zaplacenou objednávku vlastní filtr (…_customer_invoice_paid) – použijeme stejné texty.
+	foreach ( array_merge( array_keys( zg_emails_texts_ids() ), array( 'customer_invoice_paid' ) ) as $zg_hook_id ) {
+		$zg_id = 'customer_invoice_paid' === $zg_hook_id ? 'customer_invoice' : $zg_hook_id;
+		add_filter(
+			'woocommerce_email_' . $zg_field . '_' . $zg_hook_id,
+			static function ( $value, $object = null, $email = null ) use ( $zg_field, $zg_id ) {
+				zg_emails_use_email_locale( $email, $object );
+				$texts = zg_emails_texts();
+				$text  = $texts[ $zg_id ][ $zg_field ] ?? '';
+
+				if ( '' === $text ) {
+					return $value;
+				}
+
+				return ( is_object( $email ) && method_exists( $email, 'format_string' ) ) ? $email->format_string( $text ) : $text;
+			},
+			20,
+			3
+		);
+	}
+}
+
+/**
+ * ID e-mailů s vlastními texty (bez volání __() při načtení pluginu – překlady se načítají až na init).
+ */
+function zg_emails_texts_ids(): array {
+	return array_flip( array( 'customer_processing_order', 'customer_on_hold_order', 'customer_cancelled_order', 'customer_refunded_order', 'customer_failed_order', 'customer_invoice', 'packed_order', 'on_the_road', 'ready_to_pick', 'customer_completed_order', 'returned_order', 'customer_note', 'wlr_earn_point_email', 'wlr_expire_email', 'wlr_point_expire_email', 'customer_new_account', 'customer_reset_password', 'wlr_earn_reward_email', 'wlr_birthday_email', 'wlr_new_level_email', 'new_order', 'cancelled_order', 'failed_order' ) );
+}
+
+/**
+ * Bombora Order Statuses a WPLoyalty registrují vlastní e-maily; bez Email Template Customizeru musí mít
+ * zapnutý HTML formát – kontrola v administraci (jen upozornění).
+ */
+add_action(
+	'admin_notices',
+	static function () {
+		if ( ! current_user_can( 'manage_woocommerce' ) || ! function_exists( 'get_current_screen' ) ) {
+			return;
+		}
+		$screen = get_current_screen();
+		if ( ! $screen || 'woocommerce_page_wc-settings' !== $screen->id || empty( $_GET['tab'] ) || 'email' !== $_GET['tab'] ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		if ( is_plugin_active( 'woocommerce-email-template-customizer/woocommerce-email-template-customizer.php' ) || defined( 'VIWEC_VERSION' ) ) {
+			echo '<div class="notice notice-info"><p>' . esc_html__( 'Email BG Style: dokud je aktivní Email Template Customizer, používají se jeho šablony u e-mailů, pro které má šablonu.', 'bombora-email-bg-style' ) . '</p></div>';
+		}
+	}
+);

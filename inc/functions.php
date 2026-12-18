@@ -1,0 +1,757 @@
+<?php
+/**
+ * zGruzie – jednotný design e-mailů (nativní šablony WooCommerce).
+ *
+ * Součást pluginu Email BG Style (bombora-email-bg-style.php).
+ *
+ * Šablony:
+ *   bricks-child/woocommerce/emails/email-header.php   – logo, kroužek stavu, nadpis, předpokládané doručení
+ *   bricks-child/woocommerce/emails/email-footer.php   – kontakt, odkazy, sítě
+ *   bricks-child/woocommerce/emails/email-styles.php   – CSS (WooCommerce ho vloží inline)
+ *   bricks-child/woocommerce/emails/*.php              – obsah jednotlivých e-mailů
+ *   bricks-child/wployalty/emails/*.php                – e-maily věrnostního programu
+ *   bricks-child/assets/emails/zg-ring-*.png           – kroužky stavu (PNG – SVG Gmail/Outlook nezobrazí)
+ *
+ * Texty jsou v doméně „bombora-email-bg-style“ → překlad EN/RU (a jazyky dalších e-shopů)
+ * přes WPML → Překlad řetězců.
+ *
+ * @package zGruzie
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/* -------------------------------------------------------------------------
+ * Nastavení
+ * ---------------------------------------------------------------------- */
+
+/**
+ * URL stránky v jazyce e-mailu (WPML): podle českého slugu najde stránku a vrátí odkaz na její překlad.
+ */
+function zg_email_page_url( string $path ): string {
+	$page = get_page_by_path( $path );
+
+	if ( $page ) {
+		$id = (int) apply_filters( 'wpml_object_id', $page->ID, 'page', true );
+		$url = get_permalink( $id );
+
+		if ( $url ) {
+			return $url;
+		}
+	}
+
+	return home_url( '/' . trim( $path, '/' ) . '/' );
+}
+
+/**
+ * Nastavení e-shopu. Na SK/DE/NL… stačí upravit filtrem `zg_email_config`
+ * (nebo hodnotami ve WooCommerce → Nastavení → E-maily: logo).
+ */
+function zg_email_config(): array {
+	static $cache = array();
+	$lang = (string) apply_filters( 'wpml_current_language', determine_locale() ) . '|' . ( $GLOBALS['zg_emails_locale'] ?? '' );
+
+	if ( isset( $cache[ $lang ] ) ) {
+		return $cache[ $lang ];
+	}
+
+	$config = apply_filters(
+		'zg_email_config',
+		array(
+			// Tmavé logo na bílém záhlaví (assets/emails/zg-logo.png, 440 px pro ostré zobrazení na retině).
+			// Záměrně ne woocommerce_email_header_image – tam může být bílé logo pro starý červený design.
+			'logo'      => ZG_EMAILS_URL . 'assets/zg-logo.png',
+			'logo_dark' => ZG_EMAILS_URL . 'assets/zg-logo-white.png', // bílé logo pro tmavý režim
+			'assets'    => ZG_EMAILS_URL . 'assets/',
+			'shop_name' => 'zGruzie.cz',
+			'company'   => 'Bombora group s.r.o.',
+			'email'     => 'zakaznici@zgruzie.cz',
+			'colors'    => array(
+				'brand'   => '#D31014', // rezerva (v designu A se nepoužívá)
+				'button'  => '#4F7A3E', // šalvějová zelená, bílý text 5:1
+				'link'    => '#3F6630',
+				'soft'    => '#EEF3E8',
+				'track'   => '#E4E9DE',
+				'text'    => '#33352F',
+				'muted'   => '#6E6A63',
+				'bg'      => '#F4F1EC',
+				'amber'   => '#B86E1F',
+			),
+			// Patička: jen obchodní podmínky (právní odkaz) – doprava a kontakty už po nákupu nejsou potřeba,
+			// na dotazy stačí odpověď na e-mail.
+			'links'     => array(
+				__( 'Obchodní podmínky', 'bombora-email-bg-style' ) => zg_email_page_url( 'obchodni-podminky' ),
+			),
+			'social'    => array(
+				'Facebook'  => 'https://facebook.com/zGruzie.cz/',
+				'Instagram' => 'https://www.instagram.com/zGruzie.cz/',
+			),
+			'loyalty'   => zg_email_page_url( 'vernostni-program' ),
+			'review'    => 'https://www.facebook.com/zGruzie.cz/reviews', // tlačítko „Ohodnotit nákup“ v e-mailu Doručeno
+			'blog'      => zg_email_page_url( 'blog' ),
+		)
+	);
+
+	$cache[ $lang ] = $config;
+
+	return $config;
+}
+
+/* -------------------------------------------------------------------------
+ * Fáze objednávky, časy změn stavu
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Fáze podle e-mailu: received | packed | shipped | delivered | returned | ''.
+ */
+function zg_email_stage( $email ): string {
+	if ( ! is_object( $email ) || empty( $email->id ) || ! ( ( $email->object ?? null ) instanceof WC_Order ) ) {
+		return '';
+	}
+
+	$map = apply_filters(
+		'zg_email_stage_map',
+		array(
+			'customer_processing_order' => 'received',
+			'customer_on_hold_order'    => 'received',
+			'packed_order'              => 'packed',
+			'on_the_road'               => 'shipped',
+			'ready_to_pick'             => 'pickup',
+			'customer_completed_order'  => 'delivered',
+			'returned_order'            => 'returned',
+			'customer_failed_order'     => 'failed',
+		)
+	);
+
+	return (string) ( $map[ $email->id ] ?? '' );
+}
+
+/**
+ * Ukládá čas první změny do každého stavu (meta `_zg_status_log`) – pro časovou osu v e-mailech.
+ * Funguje pro objednávky od nasazení; u starších se doplní datum vytvoření a dokončení z WooCommerce.
+ */
+add_action(
+	'woocommerce_order_status_changed',
+	static function ( $order_id, $from, $to, $order ) {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		$log = (array) $order->get_meta( '_zg_status_log', true );
+
+		if ( empty( $log[ $to ] ) ) {
+			$log[ $to ] = time();
+			$order->update_meta_data( '_zg_status_log', $log );
+			$order->save_meta_data();
+		}
+	},
+	5,
+	4
+);
+
+/**
+ * Časy fází: [ 'received' => ts, 'packed' => ts, 'shipped' => ts, 'delivered' => ts ].
+ */
+function zg_email_stage_times( WC_Order $order ): array {
+	$log   = (array) $order->get_meta( '_zg_status_log', true );
+	$times = array(
+		'received'  => $log['processing'] ?? ( $order->get_date_paid() ? $order->get_date_paid()->getTimestamp() : ( $order->get_date_created() ? $order->get_date_created()->getTimestamp() : 0 ) ),
+		'packed'    => $log['zabaleno'] ?? 0,
+		'shipped'   => $log['arrival-shipment'] ?? ( $log['to_pick'] ?? 0 ),
+		'delivered' => $log['completed'] ?? ( $order->get_date_completed() ? $order->get_date_completed()->getTimestamp() : 0 ),
+	);
+
+	return apply_filters( 'zg_email_stage_times', $times, $order );
+}
+
+/**
+ * Svátky (Y-m-d), které se nepočítají jako pracovní dny. Výchozí: Česko (sklad je v ČR).
+ * Jiný e-shop / země: filtr `zg_email_holidays`.
+ */
+function zg_email_holidays( int $year ): array {
+	$fixed = array( '01-01', '05-01', '05-08', '07-05', '07-06', '09-28', '10-28', '11-17', '12-24', '12-25', '12-26' );
+	$days  = array_map( static fn( $md ) => $year . '-' . $md, $fixed );
+
+	// Velikonoce (Gaussův algoritmus) → Velký pátek a Velikonoční pondělí.
+	$a = $year % 19; $b = intdiv( $year, 100 ); $c = $year % 100; $d = intdiv( $b, 4 ); $e = $b % 4;
+	$f = intdiv( $b + 8, 25 ); $g = intdiv( $b - $f + 1, 3 ); $h = ( 19 * $a + $b - $d - $g + 15 ) % 30;
+	$i = intdiv( $c, 4 ); $k = $c % 4; $l = ( 32 + 2 * $e + 2 * $i - $h - $k ) % 7; $m = intdiv( $a + 11 * $h + 22 * $l, 451 );
+	$month  = intdiv( $h + $l - 7 * $m + 114, 31 );
+	$day    = ( ( $h + $l - 7 * $m + 114 ) % 31 ) + 1;
+	$easter = gmmktime( 12, 0, 0, $month, $day, $year );
+	$days[] = gmdate( 'Y-m-d', $easter - 2 * DAY_IN_SECONDS );
+	$days[] = gmdate( 'Y-m-d', $easter + DAY_IN_SECONDS );
+
+	return (array) apply_filters( 'zg_email_holidays', $days, $year );
+}
+
+/**
+ * Přičte N pracovních dní (bez víkendů a svátků) k datu (timestamp, časová zóna webu).
+ */
+function zg_email_add_working_days( int $timestamp, int $days ): int {
+	$date = ( new DateTimeImmutable( '@' . $timestamp ) )->setTimezone( wp_timezone() )->setTime( 12, 0 );
+
+	while ( $days > 0 ) {
+		$date = $date->modify( '+1 day' );
+
+		if ( (int) $date->format( 'N' ) >= 6 || in_array( $date->format( 'Y-m-d' ), zg_email_holidays( (int) $date->format( 'Y' ) ), true ) ) {
+			continue;
+		}
+
+		$days--;
+	}
+
+	return $date->getTimestamp();
+}
+
+/**
+ * Orientační doručení jako text, např. „čt 18. 12. – po 21. 12.“, nebo ''.
+ *
+ * Pravidlo (12/2026): od zabalení +2–3 pracovní dny, od předání dopravci +1–2 pracovní dny.
+ * Potvrzení objednávky, doručeno a vrácení datum nemají.
+ * Počty dní: filtr `zg_email_eta_days` (např. delší pro zahraniční e-shopy),
+ * celý text: filtr `zg_email_eta`.
+ */
+function zg_email_eta( WC_Order $order, string $stage ): string {
+	$rules = (array) apply_filters(
+		'zg_email_eta_days',
+		array(
+			'packed'  => array( 2, 3 ),
+			'shipped' => array( 1, 2 ),
+		),
+		$order
+	);
+
+	$eta = '';
+
+	if ( isset( $rules[ $stage ] ) ) {
+		$times = zg_email_stage_times( $order );
+		$base  = ! empty( $times[ $stage ] ) ? (int) $times[ $stage ] : time();
+		$from  = zg_email_add_working_days( $base, (int) $rules[ $stage ][0] );
+		$to    = zg_email_add_working_days( $base, (int) $rules[ $stage ][1] );
+
+		$eta = $from === $to
+			? zg_email_format_day( $from )
+			: zg_email_format_day( $from ) . ' – ' . zg_email_format_day( $to );
+	}
+
+	return (string) apply_filters( 'zg_email_eta', $eta, $order, $stage );
+}
+
+/**
+ * Den pro e-mail: „čt 18. 12.“ (zkratka dne podle jazyka webu / WPML).
+ */
+function zg_email_format_day( int $timestamp ): string {
+	return mb_strtolower( wp_date( 'D', $timestamp ) ) . ' ' . wp_date( 'j. n.', $timestamp );
+}
+
+/* -------------------------------------------------------------------------
+ * Stavební bloky
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Kroužek stavu – obrázek PNG (zaplnění 25 / 50 / 75 / 100 %, oranžový u vrácení).
+ */
+function zg_email_ring_html( string $stage ): string {
+	$files = array(
+		'received'  => 'zg-ring-1.png',
+		'packed'    => 'zg-ring-2.png',
+		'shipped'   => 'zg-ring-3.png',
+		'delivered' => 'zg-ring-4.png',
+		'returned'  => 'zg-ring-returned.png',
+		'failed'    => 'zg-ring-failed.png',
+		'pickup'    => 'zg-ring-3.png',
+	);
+
+	if ( empty( $files[ $stage ] ) ) {
+		return '';
+	}
+
+	$alt = array(
+		'received'  => __( 'Objednávka přijata', 'bombora-email-bg-style' ),
+		'packed'    => __( 'Objednávka zabalena', 'bombora-email-bg-style' ),
+		'shipped'   => __( 'Objednávka na cestě', 'bombora-email-bg-style' ),
+		'delivered' => __( 'Objednávka doručena', 'bombora-email-bg-style' ),
+		'returned'  => __( 'Zásilka se vrátila', 'bombora-email-bg-style' ),
+		'failed'    => __( 'Platba neprošla', 'bombora-email-bg-style' ),
+		'pickup'    => __( 'Objednávka čeká na vyzvednutí', 'bombora-email-bg-style' ),
+	);
+
+	return '<img src="' . esc_url( zg_email_config()['assets'] . $files[ $stage ] ) . '" width="120" height="120" alt="' . esc_attr( $alt[ $stage ] ) . '" class="zg-ring" />';
+}
+
+/**
+ * Časová osa (nejnovější nahoře, jako sledovací stránky dopravců).
+ */
+function zg_email_timeline_html( WC_Order $order, string $stage, string $eta = '' ): string {
+	$cfg    = zg_email_config();
+	$times  = zg_email_stage_times( $order );
+	$labels = array(
+		'received'  => __( 'Objednávku jsme přijali', 'bombora-email-bg-style' ),
+		'packed'    => __( 'Objednávka je zabalená', 'bombora-email-bg-style' ),
+		'shipped'   => __( 'Předáno dopravci', 'bombora-email-bg-style' ),
+		'delivered' => __( 'Doručeno', 'bombora-email-bg-style' ),
+	);
+	$order_keys = array_keys( $labels );
+	$current    = array_search( $stage, $order_keys, true );
+
+	if ( false === $current ) {
+		return '';
+	}
+
+	$rows = array();
+
+	// Další krok (šedě), u „na cestě“ s předpokládaným doručením.
+	if ( isset( $order_keys[ $current + 1 ] ) ) {
+		$next   = $order_keys[ $current + 1 ];
+		$rows[] = array(
+			'label' => $labels[ $next ],
+			'date'  => 'delivered' === $next
+				? ( $eta ? sprintf( /* translators: %s: datum */ __( 'očekáváme %s', 'bombora-email-bg-style' ), $eta ) : __( 'v nejbližších dnech', 'bombora-email-bg-style' ) )
+				: '',
+			'done'  => false,
+		);
+	}
+
+	for ( $i = $current; $i >= 0; $i-- ) {
+		$key    = $order_keys[ $i ];
+		$rows[] = array(
+			'label' => $labels[ $key ],
+			'date'  => ! empty( $times[ $key ] ) ? date_i18n( 'j. n. Y, G:i', (int) $times[ $key ] ) : '',
+			'done'  => true,
+		);
+	}
+
+	$html = '<table role="presentation" class="zg-timeline" width="100%" cellpadding="0" cellspacing="0">';
+
+	foreach ( $rows as $n => $row ) {
+		$dot   = $row['done'] ? $cfg['colors']['button'] : '#FFFFFF';
+		$ring  = $row['done'] ? $cfg['colors']['button'] : '#B9B4AB';
+		$color = $row['done'] ? $cfg['colors']['text'] : '#757069';
+		$line  = $n < count( $rows ) - 1 ? '<div style="width:2px;height:26px;margin:4px auto 0;background:' . $cfg['colors']['track'] . ';"></div>' : '';
+
+		$html .= '<tr>'
+			. '<td width="28" valign="top" style="padding-top:5px;"><div style="width:10px;height:10px;margin:0 auto;border-radius:50%;background:' . $dot . ';border:2px solid ' . $ring . ';"></div>' . $line . '</td>'
+			. '<td valign="top" style="padding:0 0 12px 8px;">'
+			. '<div class="zg-tl-label" style="font-size:15px;font-weight:' . ( 0 === $n || ( 1 === $n && ! $rows[0]['done'] ) ? '700' : '500' ) . ';color:' . $color . ';">' . esc_html( $row['label'] ) . '</div>'
+			. ( $row['date'] ? '<div class="zg-tl-date" style="font-size:13px;color:#757069;">' . esc_html( $row['date'] ) . '</div>' : '' )
+			. '</td></tr>';
+	}
+
+	return $html . '</table>';
+}
+
+/**
+ * URL pro odkaz: placeholdery WPLoyalty ({wlr_…}) se nahrazují až po vykreslení, esc_url by je rozbilo.
+ */
+function zg_email_url( string $url ): string {
+	return preg_match( '/^\{wlr_[a-z_]+\}$/', $url ) ? $url : esc_url( $url );
+}
+
+/**
+ * Tlačítko (bulletproof – plná plocha klikatelná i v Outlooku přes padding na <a>).
+ */
+function zg_email_button( string $url, string $label, string $variant = 'primary' ): string {
+	$c  = zg_email_config()['colors'];
+	$bg = 'primary' === $variant ? $c['button'] : '#FFFFFF';
+	$fg = 'primary' === $variant ? '#FFFFFF' : $c['text'];
+	$bd = 'primary' === $variant ? $c['button'] : '#D8D3CA';
+
+	return '<table role="presentation" cellpadding="0" cellspacing="0" align="center" class="zg-btn-wrap"><tr><td align="center" class="zg-btn-cell-' . $variant . '" style="border-radius:999px;background:' . $bg . ';">'
+		. '<a href="' . zg_email_url( $url ) . '" target="_blank" class="zg-btn zg-btn-' . $variant . '" style="display:inline-block;padding:14px 32px;border:1px solid ' . $bd . ';border-radius:999px;background:' . $bg . ';color:' . $fg . ';font-weight:700;font-size:15px;text-decoration:none;">'
+		. esc_html( $label ) . '</a></td></tr></table>';
+}
+
+/**
+ * Jemný informační box (klíčová data e-mailu: sledovací číslo, doprava, body …).
+ *
+ * @param array $rows [ 'Popisek' => 'hodnota (HTML povoleno)' ] – vedle sebe ve sloupcích.
+ */
+function zg_email_infobox( array $rows ): string {
+	$count  = max( 1, count( $rows ) );
+	// Dva sloupce (doprava + platba): první širší, aby se název dopravy nezalamoval.
+	$widths = 2 === $count ? array( 60, 40 ) : array_fill( 0, $count, (int) floor( 100 / $count ) );
+	$html   = '<table role="presentation" class="zg-box" width="100%" cellpadding="0" cellspacing="0"><tr>';
+	$i      = 0;
+
+	foreach ( $rows as $label => $value ) {
+		$html .= '<td class="zg-box-cell" width="' . $widths[ $i++ ] . '%" valign="top">'
+			. '<p class="zg-box-label">' . esc_html( $label ) . '</p>'
+			. '<p class="zg-box-value">' . wp_kses_post( $value ) . '</p></td>';
+	}
+
+	return $html . '</tr></table>';
+}
+
+/**
+ * Krátká textová nabídka / tip (jedna, k věci).
+ */
+function zg_email_tip_html( string $title, string $text, string $link_label, string $url ): string {
+	return '<table role="presentation" class="zg-tip" width="100%" cellpadding="0" cellspacing="0"><tr><td class="zg-tip-inner">'
+		. '<p class="zg-tip-title">' . esc_html( $title ) . '</p>'
+		. '<p class="zg-tip-text">' . esc_html( $text ) . '</p>'
+		. '<p class="zg-tip-link"><a href="' . zg_email_url( $url ) . '" target="_blank">' . esc_html( $link_label ) . ' &rarr;</a></p>'
+		. '</td></tr></table>';
+}
+
+/* -------------------------------------------------------------------------
+ * Cross-sell po doručení
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Doporučené produkty k objednávce: Cross-sells zakoupených produktů (WooCommerce → Produkt → Propojené produkty),
+ * doplněné o upselly a pak o související produkty ze stejné kategorie.
+ * Bez toho, co si zákazník už koupil, jen skladem a viditelné.
+ *
+ * @return array [ [ 'name', 'price_html', 'url', 'image' ], … ]
+ */
+function zg_email_recommended_products( WC_Order $order, int $limit = 3 ): array {
+	$pre = apply_filters( 'zg_email_recommended_products', null, $order, $limit );
+
+	if ( is_array( $pre ) ) {
+		return $pre;
+	}
+
+	$bought = array();
+	$pool   = array( 'cross' => array(), 'up' => array(), 'related' => array() );
+	$lang   = (string) $order->get_meta( 'wpml_language' );
+	$lang   = '' !== $lang ? $lang : (string) apply_filters( 'wpml_default_language', 'cs' );
+
+	foreach ( $order->get_items() as $item ) {
+		$product = $item->get_product();
+
+		if ( ! $product ) {
+			continue;
+		}
+
+		$parent   = $product->get_parent_id() ? wc_get_product( $product->get_parent_id() ) : $product;
+		$bought[] = $parent->get_id();
+
+		$pool['cross']   = array_merge( $pool['cross'], $parent->get_cross_sell_ids() );
+		$pool['up']      = array_merge( $pool['up'], $parent->get_upsell_ids() );
+		$pool['related'] = array_merge( $pool['related'], wc_get_related_products( $parent->get_id(), 6, $bought ) );
+	}
+
+	// Křížové a doplňkové produkty můžou ukazovat na jinou jazykovou verzi → převedeme na jazyk objednávky.
+	$to_lang = static function ( $id ) use ( $lang ) {
+		return (int) apply_filters( 'wpml_object_id', (int) $id, 'product', false, $lang );
+	};
+	$bought  = array_filter( array_map( $to_lang, $bought ) );
+	$ids     = array_filter( array_map( $to_lang, array_merge( $pool['cross'], $pool['up'], $pool['related'] ) ) );
+	$ids     = array_diff( array_unique( $ids ), $bought );
+	$list    = array();
+
+	foreach ( $ids as $id ) {
+		$p = wc_get_product( $id );
+
+		if ( ! $p || '' === trim( wp_strip_all_tags( $p->get_name() ) ) || ! $p->is_visible() || ! $p->is_in_stock() || ! $p->is_purchasable() ) {
+			continue;
+		}
+
+		$list[] = array(
+			'name'       => $p->get_name(),
+			'price_html' => $p->get_price_html(),
+			'url'        => $p->get_permalink(),
+			'image'      => zg_email_image_url( (int) $p->get_image_id() ),
+		);
+
+		if ( count( $list ) >= $limit ) {
+			break;
+		}
+	}
+
+	return $list;
+}
+
+/**
+ * Mřížka 3 produktů (na mobilu se zúží, zůstává ve 3 sloupcích – v e-mailu spolehlivější než zalomení).
+ */
+function zg_email_products_html( array $products, string $title, string $subtitle = '' ): string {
+	if ( empty( $products ) ) {
+		return '';
+	}
+
+	$html = '<div class="zg-section"><p class="zg-section-title">' . esc_html( $title ) . '</p>'
+		. ( $subtitle ? '<p class="zg-section-sub">' . esc_html( $subtitle ) . '</p>' : '' )
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="zg-products"><tr>';
+
+	foreach ( $products as $i => $p ) {
+		$price = (string) $p['price_html'];
+		// Outlook ignoruje CSS ze <style> → přeškrtnutí / podtržení nastavíme přímo na prvcích.
+		$price = str_replace( '<ins', '<ins style="text-decoration:none;"', $price );
+		$price = str_replace( '<del', '<del style="color:#8A857D;font-weight:400;"', $price );
+		$price = preg_replace( '#<span class="screen-reader-text">.*?</span>#s', '', $price );
+
+		// Dlaždice jako vnořená tabulka (obrázek / název / cena = 3 řádky) – drží i v Outlooku pro Windows.
+		$html .= '<td width="33%" valign="top" class="zg-product" style="padding:' . ( 0 === $i ? '0 8px 0 0' : ( count( $products ) - 1 === $i ? '0 0 0 8px' : '0 4px' ) ) . ';">'
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+			. '<tr><td align="center"><a href="' . esc_url( $p['url'] ) . '" target="_blank" style="text-decoration:none;">'
+			. '<img src="' . esc_url( $p['image'] ) . '" width="160" alt="' . esc_attr( $p['name'] ) . '" class="zg-product-img" style="display:block;width:100%;max-width:160px;height:auto;border:0;" />'
+			. '</a></td></tr>'
+			. '<tr><td align="center" class="zg-product-name" style="padding-top:10px;"><a href="' . esc_url( $p['url'] ) . '" target="_blank" style="text-decoration:none;color:#33352F;">' . esc_html( zg_email_short_name( $p['name'] ) ) . '</a></td></tr>'
+			. '<tr><td align="center" class="zg-product-price" style="padding-top:4px;">' . wp_kses_post( $price ) . '</td></tr>'
+			. '</table></td>';
+	}
+
+	return $html . '</tr></table></div>';
+}
+
+/* -------------------------------------------------------------------------
+ * Napojení na WooCommerce a pluginy
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Miniatury produktů v rekapitulaci (jen e-maily zákazníkovi).
+ */
+add_filter(
+	'woocommerce_email_order_items_args',
+	static function ( $args ) {
+		if ( empty( $args['sent_to_admin'] ) ) {
+			$args['show_image'] = false; // bez miniatur – název produktu se nezalamuje pod obrázek
+		}
+		return $args;
+	}
+);
+
+/**
+ * Box se sledováním: dopravce + jedno nebo více sledovacích čísel (každé s vlastním odkazem).
+ * Jedno číslo → velké tlačítko „Sledovat zásilku“; více čísel → u každého odkaz „Sledovat“.
+ */
+function zg_email_tracking_html( array $links, string $carrier = '' ): string {
+	if ( empty( $links ) ) {
+		return '';
+	}
+
+	$c     = zg_email_config()['colors'];
+	$count = count( $links );
+	$html  = '<table role="presentation" class="zg-box" width="100%" cellpadding="0" cellspacing="0"><tr><td class="zg-box-cell">';
+
+	if ( $carrier ) {
+		$html .= '<p class="zg-box-label">' . esc_html__( 'Dopravce', 'bombora-email-bg-style' ) . '</p>'
+			. '<p class="zg-box-value">' . esc_html( $carrier ) . '</p>';
+	}
+
+	/* translators: %d: počet sledovacích čísel */
+	$label = 1 === $count ? __( 'Sledovací číslo', 'bombora-email-bg-style' ) : sprintf( __( 'Sledovací čísla (%d)', 'bombora-email-bg-style' ), $count );
+	$html .= '<p class="zg-box-label">' . esc_html( $label ) . '</p>'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:2px 0 12px;">';
+
+	foreach ( $links as $n => $link ) {
+		$html .= '<tr>'
+			. '<td class="zg-track-no" style="padding:6px 0;font-size:16px;font-weight:700;color:' . $c['text'] . ';' . ( $n ? 'border-top:1px solid #DFE6D8;' : '' ) . '">' . esc_html( $link['number'] ) . '</td>'
+			. '<td align="right" style="padding:6px 0;font-size:14px;font-weight:700;' . ( $n ? 'border-top:1px solid #DFE6D8;' : '' ) . '">'
+			. ( ( $count > 1 && ! empty( $link['url'] ) ) ? '<a href="' . esc_url( $link['url'] ) . '" target="_blank" style="color:' . $c['link'] . ';text-decoration:none;">' . esc_html__( 'Sledovat', 'bombora-email-bg-style' ) . ' &rarr;</a>' : '' )
+			. '</td></tr>';
+	}
+
+	$html .= '</table></td></tr></table>';
+
+	if ( 1 === $count && ! empty( $links[0]['url'] ) ) {
+		$html .= zg_email_button( $links[0]['url'], __( 'Sledovat zásilku', 'bombora-email-bg-style' ) );
+	}
+
+	return $html;
+}
+
+/**
+ * Sledovací čísla z Flash Services (Stockisimo WMS): [ [ 'number' => …, 'url' => … ], … ].
+ */
+function zg_email_tracking_links( WC_Order $order ): array {
+	if ( ! class_exists( 'Flash_Services_Order_Tracking' ) ) {
+		return array();
+	}
+
+	$tracking = new Flash_Services_Order_Tracking();
+
+	return method_exists( $tracking, 'get_tracking_links_for_order' ) ? (array) $tracking->get_tracking_links_for_order( $order ) : array();
+}
+
+/**
+ * E-maily „Na cestě“ a „K vyzvednutí“ vypisují sledování ve vlastním boxu → vypnout výchozí výpis
+ * z Flash Services, aby nebylo v e-mailu dvakrát.
+ */
+add_filter(
+	'flash_services_should_render_tracking_in_email',
+	static function ( $should_render, $order, $email_id ) {
+		return in_array( $email_id, array( 'on_the_road', 'ready_to_pick' ), true ) ? false : $should_render;
+	},
+	10,
+	3
+);
+
+/**
+ * Odpovědi zákazníků na e-maily (patička říká „stačí odpovědět“) → Reply-To na zákaznickou adresu.
+ * Jen e-maily zákazníkovi; existující Reply-To (např. od jiného pluginu) se nepřepisuje.
+ */
+add_filter(
+	'woocommerce_email_headers',
+	static function ( $headers, $email_id, $object, $email = null ) {
+		if ( ! is_object( $email ) || ! method_exists( $email, 'is_customer_email' ) || ! $email->is_customer_email() ) {
+			return $headers;
+		}
+
+		if ( false !== stripos( (string) $headers, 'Reply-To:' ) ) {
+			return $headers;
+		}
+
+		$cfg = zg_email_config();
+
+		return $headers . 'Reply-To: ' . $cfg['shop_name'] . ' <' . $cfg['email'] . ">\r\n";
+	},
+	10,
+	4
+);
+
+/**
+ * WooCommerce 11 nepředává do šablony hlavičky objekt e-mailu – zachytíme ho z háku
+ * woocommerce_email_header (všechny šablony ho volají s $email jako 2. parametrem).
+ */
+add_action(
+	'woocommerce_email_header',
+	static function ( $email_heading = '', $email = null ) {
+		$GLOBALS['zg_current_email'] = is_object( $email ) ? $email : null;
+		if ( is_object( $email ) && function_exists( 'zg_emails_use_email_locale' ) ) {
+			zg_emails_use_email_locale( $email );
+		}
+	},
+	1,
+	2
+);
+
+/**
+ * Text náhledu v seznamu e-mailů (preheader). Šablona ho nastaví před do_action( 'woocommerce_email_header' ).
+ */
+function zg_email_set_preheader( string $text ): void {
+	$GLOBALS['zg_email_preheader'] = $text;
+}
+
+
+/**
+ * Zkrácený název produktu pro dlaždice „Mohlo by vám chutnat“ – max. ~2 řádky (28 znaků), ořez na celé slovo.
+ */
+function zg_email_short_name( string $name, int $max = 28 ): string {
+	$name = trim( $name );
+	if ( mb_strlen( $name ) <= $max ) {
+		return $name;
+	}
+	$cut = mb_substr( $name, 0, $max );
+	$sp  = mb_strrpos( $cut, ' ' );
+	if ( false !== $sp && $sp > 15 ) {
+		$cut = mb_substr( $cut, 0, $sp );
+	}
+	return preg_replace( '/[\s\x{2013}\-,:]+$/u', '', $cut ) . '…'; // bezpečné pro UTF-8 (azbuka)
+}
+
+
+/**
+ * URL obrázku produktu pro e-mail. Outlook pro Windows neumí WebP → z WebP vyrobíme JPG kopii
+ * (uploads/zg-email/{id}-{čas}.jpg, 320 × 320 px), vytvoří se jen jednou a pak se používá z mezipaměti.
+ */
+function zg_email_image_url( int $attachment_id ): string {
+	if ( ! $attachment_id ) {
+		return (string) wc_placeholder_img_src( 'woocommerce_thumbnail' );
+	}
+
+	$url = (string) wp_get_attachment_image_url( $attachment_id, 'woocommerce_thumbnail' );
+	if ( '' === $url || ! preg_match( '/\.webp($|\?)/i', $url ) ) {
+		return '' !== $url ? $url : (string) wc_placeholder_img_src( 'woocommerce_thumbnail' );
+	}
+
+	$src = get_attached_file( $attachment_id );
+	if ( ! $src || ! file_exists( $src ) ) {
+		return $url;
+	}
+
+	$up   = wp_get_upload_dir();
+	$dir  = trailingslashit( $up['basedir'] ) . 'zg-email';
+	$name = $attachment_id . '-' . filemtime( $src ) . '.jpg';
+	$file = $dir . '/' . $name;
+
+	if ( ! file_exists( $file ) ) {
+		wp_mkdir_p( $dir );
+		$editor = wp_get_image_editor( $src );
+		if ( is_wp_error( $editor ) ) {
+			return $url;
+		}
+		$editor->resize( 320, 320, false );
+		$editor->set_quality( 82 );
+		$saved = $editor->save( $file, 'image/jpeg' );
+		if ( is_wp_error( $saved ) ) {
+			return $url;
+		}
+	}
+
+	return trailingslashit( $up['baseurl'] ) . 'zg-email/' . $name;
+}
+
+
+/**
+ * Stránka „Body & Odměny“ v Mém účtu (WPLoyalty, endpoint loyalty_reward) v jazyce e-mailu –
+ * tam zákazník vymění body za slevový kód. Nepřihlášený zákazník se nejdřív přihlásí a pak se na ni vrátí.
+ */
+function zg_email_loyalty_url(): string {
+	$locale = (string) ( $GLOBALS['zg_email_force_locale'] ?? get_locale() );
+	$lang   = substr( $locale, 0, 2 );
+	$page   = (int) get_option( 'woocommerce_myaccount_page_id' );
+	$page   = (int) apply_filters( 'wpml_object_id', $page, 'page', true, $lang );
+	$url    = $page ? (string) get_permalink( $page ) : home_url( '/' );
+	$url    = (string) apply_filters( 'wpml_permalink', $url, $lang );
+
+	return (string) apply_filters( 'zg_email_loyalty_url', trailingslashit( $url ) . 'loyalty_reward/', $lang );
+}
+
+
+/**
+ * Oblíbené produkty (podle prodejů) v jazyce e-mailu – pro e-maily bez objednávky (např. vypršení bodů).
+ * Bere 12 nejprodávanějších skladem a náhodně vybere $limit, ať se tipy střídají.
+ */
+function zg_email_popular_products( int $limit = 3, string $lang = '' ): array {
+	$lang = '' !== $lang ? $lang : substr( (string) ( $GLOBALS['zg_email_force_locale'] ?? get_locale() ), 0, 2 );
+	$ids  = wc_get_products(
+		array(
+			'status'       => 'publish',
+			'stock_status' => 'instock',
+			'visibility'   => 'catalog',
+			'orderby'      => 'popularity',
+			'order'        => 'DESC',
+			'limit'        => 12,
+			'return'       => 'ids',
+		)
+	);
+	shuffle( $ids );
+
+	$list = array();
+	foreach ( $ids as $id ) {
+		$id = (int) apply_filters( 'wpml_object_id', (int) $id, 'product', false, $lang );
+		$p  = $id ? wc_get_product( $id ) : null;
+		if ( ! $p || '' === trim( wp_strip_all_tags( $p->get_name() ) ) || ! $p->is_visible() || ! $p->is_in_stock() || ! $p->is_purchasable() ) {
+			continue;
+		}
+		$list[] = array(
+			'name'       => $p->get_name(),
+			'price_html' => $p->get_price_html(),
+			'url'        => $p->get_permalink(),
+			'image'      => zg_email_image_url( (int) $p->get_image_id() ),
+		);
+		if ( count( $list ) >= $limit ) {
+			break;
+		}
+	}
+
+	return $list;
+}
+
+/**
+ * Blok „Tipy na nákup“ pro e-maily o bodech a odměnách (WPLoyalty).
+ */
+function zg_email_loyalty_products_html( $order = null ): string {
+	$products = ( $order instanceof WC_Order ) ? zg_email_recommended_products( $order, 3 ) : array();
+	if ( count( $products ) < 3 ) {
+		$products = zg_email_popular_products( 3 );
+	}
+
+	return zg_email_products_html(
+		$products,
+		__( 'Tipy na nákup', 'bombora-email-bg-style' ),
+		__( 'Body uplatníte jako slevu na cokoli z e-shopu.', 'bombora-email-bg-style' )
+	);
+}
