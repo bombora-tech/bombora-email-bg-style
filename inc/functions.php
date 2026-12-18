@@ -273,7 +273,7 @@ function zg_email_stage_times( WC_Order $order ): array {
 
 /**
  * Svátky (Y-m-d), které se nepočítají jako pracovní dny. Výchozí: Česko (sklad je v ČR).
- * K českým (sklad je v ČR) se přidají svátky země doručení (SK, DE, NL). Filtr `zg_email_holidays`.
+ * K českým (sklad je v ČR) se přidají svátky země doručení (SK, DE, NL, FR, IT, PL). Filtr `zg_email_holidays`.
  */
 function zg_email_holidays( int $year, string $country = 'cz' ): array {
 	static $cache = array();
@@ -306,6 +306,13 @@ function zg_email_holidays( int $year, string $country = 'cz' ): array {
 			array( '01-01', '12-25', '12-26', $e_off( 1 ), $e_off( 39 ), $e_off( 50 ) ),
 			array( 7 === (int) gmdate( 'N', gmmktime( 12, 0, 0, 4, 27, $year ) ) ? '04-26' : '04-27' ),
 			0 === $year % 5 ? array( '05-05' ) : array()
+		),
+		'fr' => array( '01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25', $e_off( 1 ), $e_off( 39 ), $e_off( 50 ) ),
+		'it' => array( '01-01', '01-06', '04-25', '05-01', '06-02', '08-15', '11-01', '12-08', '12-25', '12-26', $e_off( 1 ) ),
+		// PL: od roku 2025 je dnem volna i Štědrý den.
+		'pl' => array_merge(
+			array( '01-01', '01-06', '05-01', '05-03', '08-15', '11-01', '11-11', '12-25', '12-26', $e_off( 1 ), $e_off( 60 ) ),
+			$year >= 2025 ? array( '12-24' ) : array()
 		),
 	);
 

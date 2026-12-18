@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.0] - 2026-12-18
+
+### Přidáno
+- Překlady FR (vous), IT (tu), PL (Ty) – fr_FR, it_IT, pl_PL.
+- Svátky Francie, Itálie a Polska pro odhad doručení (doručení do FR/IT/PL 5–7 pracovních dní).
+
 ## [1.6.7] - 2026-12-18
 
 ### Opraveno

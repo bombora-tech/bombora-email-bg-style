@@ -1,0 +1,636 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Email BG Style\n"
+"Language: pl_PL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Obchodní podmínky"
+msgstr "Regulamin"
+
+msgid "Objednávka přijata"
+msgstr "Zamówienie przyjęte"
+
+msgid "Objednávka zabalena"
+msgstr "Zamówienie spakowane"
+
+msgid "Objednávka na cestě"
+msgstr "Zamówienie w drodze"
+
+msgid "Objednávka doručena"
+msgstr "Zamówienie dostarczone"
+
+msgid "Zásilka se vrátila"
+msgstr "Paczka zwrócona"
+
+msgid "Objednávka čeká na vyzvednutí"
+msgstr "Twoje zamówienie jest gotowe do odbioru"
+
+msgid "Objednávku jsme přijali"
+msgstr "Otrzymaliśmy Twoje zamówienie"
+
+msgid "Objednávka je zabalená"
+msgstr "Twoje zamówienie jest spakowane"
+
+msgid "Předáno dopravci"
+msgstr "Przekazane przewoźnikowi"
+
+msgid "Doručeno"
+msgstr "Dostarczone"
+
+msgid "očekáváme %s"
+msgstr "przewidywana %s"
+
+msgid "v nejbližších dnech"
+msgstr "w ciągu kilku dni"
+
+msgid "Dopravce"
+msgstr "Przewoźnik"
+
+msgid "Sledovací číslo"
+msgstr "Numer przesyłki"
+
+msgid "Sledovací čísla (%d)"
+msgstr "Numery przesyłek (%d)"
+
+msgid "Sledovat"
+msgstr "Śledź"
+
+msgid "Sledovat zásilku"
+msgstr "Śledź przesyłkę"
+
+msgid "Objednávka je doručená. Dobrou chuť!"
+msgstr "Twoje zamówienie zostało dostarczone. Smacznego!"
+
+msgid "Děkujeme, že nakupujete gruzínské speciality u nás. Ať vám chutnají!"
+msgstr ""
+"Dziękujemy za zakup gruzińskich specjałów w naszym sklepie. Mamy nadzieję, "
+"że będą Ci smakować!"
+
+msgid "Ohodnotit nákup"
+msgstr "Oceń zakup"
+
+msgid "Mohlo by vám chutnat"
+msgstr "Może Ci się spodobać"
+
+msgid "Vybrali jsme k tomu, co jste si objednali."
+msgstr "Wybrane do Twojego zamówienia."
+
+msgid "K vaší objednávce jsme připsali poznámku:"
+msgstr "Dodaliśmy notatkę do Twojego zamówienia:"
+
+msgid "Zobrazit objednávku"
+msgstr "Zobacz zamówienie"
+
+msgid "Objednávku č. %s jsme přijali a připravujeme ji k odeslání."
+msgstr "Otrzymaliśmy zamówienie nr %s i przygotowujemy je do wysyłki."
+
+msgid ""
+"Objednávku jsme přijali a sklad ji teď připravuje. O každém dalším kroku vám"
+" dáme vědět e-mailem."
+msgstr ""
+"Otrzymaliśmy Twoje zamówienie, a nasz magazyn właśnie je przygotowuje. O "
+"każdym kolejnym kroku poinformujemy Cię e-mailem."
+
+msgid "Doprava"
+msgstr "Dostawa"
+
+msgid "Platba"
+msgstr "Płatność"
+
+msgid "Sbíráte body"
+msgstr "Zbierasz punkty"
+
+msgid "Jak věrnostní program funguje"
+msgstr "Jak działa program lojalnościowy"
+
+msgid "Máte dotaz?"
+msgstr "Masz pytania?"
+
+msgid "Stačí odpovědět na tento e-mail."
+msgstr "Po prostu odpowiedz na tę wiadomość."
+
+msgid "Objednávka"
+msgstr "Zamówienie"
+
+msgid "č. %s"
+msgstr "nr %s"
+
+msgid "Krok %d ze 4"
+msgstr "Krok %d z 4"
+
+msgid "Předpokládané doručení:"
+msgstr "Przewidywana dostawa:"
+
+msgid "Objednávka č. %s"
+msgstr "Zamówienie nr %s"
+
+msgid "Vaše objednávka"
+msgstr "Twoje zamówienie"
+
+msgid "Poznámka zákazníka"
+msgstr "Uwagi klienta"
+
+msgid "Zásilku převzal dopravce. Sledujte ji online."
+msgstr "Przewoźnik ma już Twoją paczkę. Śledź ją online."
+
+msgid "Objednávku převzal dopravce a je na cestě k vám."
+msgstr "Przewoźnik odebrał Twoje zamówienie i jest ono w drodze do Ciebie."
+
+msgid "Než balík dorazí"
+msgstr "Zanim dotrze"
+
+msgid ""
+"Na blogu najdete recepty z gruzínské kuchyně a tipy, k čemu podávat "
+"gruzínské víno."
+msgstr ""
+"Na naszym blogu znajdziesz gruzińskie przepisy i wskazówki, z czym podawać "
+"gruzińskie wino."
+
+msgid "Přečíst na blogu"
+msgstr "Czytaj bloga"
+
+msgid "Objednávka je zabalená a čeká na předání dopravci."
+msgstr "Twoje zamówienie jest spakowane i czeka na przewoźnika."
+
+msgid ""
+"Vaše objednávka je zabalená a připravená k předání dopravci. Jakmile ji "
+"převezme, pošleme vám odkaz na sledování zásilky."
+msgstr ""
+"Twoje zamówienie jest spakowane i gotowe do przekazania przewoźnikowi. Gdy "
+"tylko je odbierze, wyślemy Ci link do śledzenia."
+
+msgid "Zásilka čeká na výdejním místě."
+msgstr "Twoja paczka czeka w punkcie odbioru."
+
+msgid ""
+"Zásilka je připravená na výdejním místě. Vyzvedněte si ji prosím co nejdříve"
+" – po uplynutí úložní doby se vrací zpět k nám."
+msgstr ""
+"Twoja paczka jest gotowa w punkcie odbioru. Odbierz ją jak najszybciej – po "
+"upływie terminu przechowywania wróci do nas."
+
+msgid "Zásilku se nepodařilo doručit. Domluvme se, co dál."
+msgstr "Nie udało się doręczyć Twojej paczki. Ustalmy, co dalej."
+
+msgid ""
+"Zásilku se bohužel nepodařilo doručit a vrátila se zpět k nám na sklad."
+msgstr ""
+"Niestety nie udało się doręczyć Twojej paczki i wróciła do naszego magazynu."
+
+msgid ""
+"Nejčastěji se tak stane, když se obsah během přepravy poškodil, zásilka "
+"nebyla včas vyzvednuta na výdejním místě, nebo jste nebyli v době doručení "
+"zastiženi."
+msgstr ""
+"Zwykle dzieje się tak, gdy zawartość uległa uszkodzeniu w transporcie, "
+"paczka nie została odebrana z punktu odbioru na czas lub nikogo nie było, "
+"aby ją odebrać."
+
+msgid "Máte o objednávku stále zájem?"
+msgstr "Nadal interesuje Cię zamówienie?"
+
+msgid ""
+"Odpovězte na tento e-mail a domluvíme se na opětovném odeslání nebo jiném "
+"řešení."
+msgstr ""
+"Odpowiedz na tę wiadomość, a zorganizujemy ponowną dostawę lub inne "
+"rozwiązanie."
+
+msgid "Vrácená objednávka %s"
+msgstr "Zwrócone zamówienie %s"
+
+msgid "Napsat nám"
+msgstr "Napisz do nas"
+
+msgid ""
+"Děkujeme za nákup. Body máte na účtu ve věrnostním programu a uplatnit je "
+"můžete při další objednávce."
+msgstr ""
+"Dziękujemy za zakup. Punkty są na Twoim koncie lojalnościowym i możesz je "
+"wykorzystać przy kolejnym zamówieniu."
+
+msgid "Uplatnit body"
+msgstr "Wykorzystaj punkty"
+
+msgid "Potvrzení objednávky č. {order_number}"
+msgstr "Potwierdzenie zamówienia nr {order_number}"
+
+msgid "Děkujeme za objednávku"
+msgstr "Dziękujemy za zamówienie"
+
+msgid "Objednávka č. {order_number} je zabalená"
+msgstr "Zamówienie nr {order_number} jest spakowane"
+
+msgid "Objednávka č. {order_number} je na cestě"
+msgstr "Zamówienie nr {order_number} jest w drodze"
+
+msgid "Objednávka je na cestě"
+msgstr "Twoje zamówienie jest w drodze"
+
+msgid "Objednávka č. {order_number} čeká na vyzvednutí"
+msgstr "Zamówienie nr {order_number} jest gotowe do odbioru"
+
+msgid "Objednávka č. {order_number} je doručená"
+msgstr "Zamówienie nr {order_number} zostało dostarczone"
+
+msgid "Objednávka je doručená"
+msgstr "Twoje zamówienie zostało dostarczone"
+
+msgid "Objednávka {order_number} se vrátila zpět k nám"
+msgstr "Zamówienie {order_number} wróciło do nas"
+
+msgid "Objednávka se vrátila zpět k nám"
+msgstr "Twoje zamówienie wróciło do nas"
+
+msgid "Poznámka k objednávce č. {order_number}"
+msgstr "Notatka do zamówienia nr {order_number}"
+
+msgid "Máme pro vás zprávu k objednávce"
+msgstr "Mamy wiadomość dotyczącą Twojego zamówienia"
+
+msgid ""
+"Email BG Style: dokud je aktivní Email Template Customizer, používají se "
+"jeho šablony u e-mailů, pro které má šablonu."
+msgstr ""
+"Email BG Style: dopóki Email Template Customizer jest aktywny, dla "
+"obsługiwanych przez niego e-maili używane są jego szablony."
+
+msgid "%s ks"
+msgstr "Ilość: %s"
+
+msgid ""
+"Objednávka č. %s čeká na platbu. Platební údaje a QR kód najdete v e-mailu."
+msgstr ""
+"Zamówienie nr %s czeka na płatność. Dane do płatności i kod QR znajdziesz w "
+"tej wiadomości."
+
+msgid ""
+"Děkujeme za objednávku. Čekáme na potvrzení platby – jakmile ji dostaneme, "
+"začneme objednávku připravovat."
+msgstr ""
+"Dziękujemy za zamówienie. Czekamy na potwierdzenie płatności – gdy tylko je "
+"otrzymamy, zaczniemy przygotowywać Twoje zamówienie."
+
+msgid "K úhradě"
+msgstr "Kwota do zapłaty"
+
+msgid "Variabilní symbol"
+msgstr "Tytuł przelewu"
+
+msgid "Objednávku č. %s jsme zrušili."
+msgstr "Anulowaliśmy zamówienie nr %s."
+
+msgid ""
+"Vaši objednávku jsme zrušili. Pokud jste ji už zaplatili, peníze vám vrátíme"
+" stejnou cestou, jakou jste platili."
+msgstr ""
+"Anulowaliśmy Twoje zamówienie. Jeśli już zapłaciłeś, zwrócimy pieniądze tą "
+"samą metodą płatności."
+
+msgid ""
+"Jde o omyl, nebo chcete objednávku obnovit? Stačí odpovědět na tento e-mail."
+msgstr ""
+"To pomyłka albo chcesz przywrócić zamówienie? Po prostu odpowiedz na tę "
+"wiadomość."
+
+msgid "Pokračovat v nákupu"
+msgstr "Kontynuuj zakupy"
+
+msgid "K objednávce č. %s vám vracíme peníze."
+msgstr "Zwracamy pieniądze za zamówienie nr %s."
+
+msgid ""
+"Peníze jsme odeslali zpět stejnou cestou, jakou jste platili. Na účtu je "
+"obvykle uvidíte do několika pracovních dnů – záleží na bance."
+msgstr ""
+"Pieniądze wysłaliśmy z powrotem tą samą metodą płatności. Zwykle pojawiają "
+"się na koncie w ciągu kilku dni roboczych, zależnie od banku."
+
+msgid "Vracíme"
+msgstr "Zwrot"
+
+msgid "Platba za objednávku č. %s neprošla. Můžete ji zkusit znovu."
+msgstr ""
+"Płatność za zamówienie nr %s nie powiodła się. Możesz spróbować ponownie."
+
+msgid ""
+"Platba za objednávku neprošla, takže ji zatím nemůžeme odeslat. Zkuste "
+"prosím zaplatit znovu – zboží máte pořád v objednávce."
+msgstr ""
+"Płatność za Twoje zamówienie nie powiodła się, więc nie możemy go jeszcze "
+"wysłać. Spróbuj zapłacić ponownie – produkty nadal są w Twoim zamówieniu."
+
+msgid "Zaplatit znovu"
+msgstr "Zapłać ponownie"
+
+msgid "Nedaří se to? Odpovězte na tento e-mail a pomůžeme vám."
+msgstr "Nie działa? Odpowiedz na tę wiadomość, a pomożemy."
+
+msgid "Podrobnosti objednávky č. %s."
+msgstr "Szczegóły zamówienia nr %s."
+
+msgid ""
+"Posíláme podrobnosti vaší objednávky. Zaplatit ji můžete jedním kliknutím "
+"přes tlačítko níže."
+msgstr ""
+"Oto szczegóły Twojego zamówienia. Możesz za nie zapłacić jednym kliknięciem "
+"za pomocą przycisku poniżej."
+
+msgid "Posíláme podrobnosti vaší objednávky."
+msgstr "Oto szczegóły Twojego zamówienia."
+
+msgid "Zaplatit objednávku"
+msgstr "Zapłać za zamówienie"
+
+msgid "Objednávka č. {order_number} čeká na platbu"
+msgstr "Zamówienie nr {order_number} czeka na płatność"
+
+msgid "Čekáme na vaši platbu"
+msgstr "Czekamy na Twoją płatność"
+
+msgid "Objednávka č. {order_number} byla zrušena"
+msgstr "Zamówienie nr {order_number} zostało anulowane"
+
+msgid "Objednávka byla zrušena"
+msgstr "Zamówienie anulowane"
+
+msgid "Vracíme vám peníze za objednávku č. {order_number}"
+msgstr "Zwrot za zamówienie nr {order_number}"
+
+msgid "Vracíme vám peníze"
+msgstr "Zwracamy Ci pieniądze"
+
+msgid "Platba za objednávku č. {order_number} neprošla"
+msgstr "Płatność za zamówienie nr {order_number} nie powiodła się"
+
+msgid "Platba neprošla"
+msgstr "Płatność nieudana"
+
+msgid "Podrobnosti objednávky č. {order_number}"
+msgstr "Szczegóły zamówienia nr {order_number}"
+
+msgid "Podrobnosti objednávky"
+msgstr "Szczegóły zamówienia"
+
+msgid "Vaše věrnostní body brzy vyprší – uplatněte je při nákupu."
+msgstr ""
+"Twoje punkty lojalnościowe wkrótce wygasną – wykorzystaj je przy następnym "
+"zakupie."
+
+msgid ""
+"Část vašich věrnostních bodů brzy vyprší. Uplatněte je při příštím nákupu, "
+"dokud platí."
+msgstr ""
+"Część Twoich punktów lojalnościowych wkrótce wygaśnie. Wykorzystaj je przy "
+"następnym zakupie, póki są ważne."
+
+msgid "Platnost do"
+msgstr "Ważne do"
+
+msgid "Vaše odměna z věrnostního programu brzy vyprší."
+msgstr "Twoja nagroda lojalnościowa wkrótce wygaśnie."
+
+msgid ""
+"Vaše odměna z věrnostního programu brzy vyprší. Využijte ji při příští "
+"objednávce, dokud platí."
+msgstr ""
+"Twoja nagroda lojalnościowa wkrótce wygaśnie. Wykorzystaj ją przy następnym "
+"zamówieniu, póki jest ważna."
+
+msgid "Odměna"
+msgstr "Nagroda"
+
+msgid "Uplatnit odměnu"
+msgstr "Wykorzystaj nagrodę"
+
+msgid "Získali jste věrnostní body za svou objednávku!"
+msgstr "Za zamówienie otrzymujesz punkty lojalnościowe!"
+
+msgid "Sleva při dalším nákupu"
+msgstr "Rabat na kolejny zakup"
+
+msgid "Vaše odměna brzy vyprší!"
+msgstr "Twoja nagroda wkrótce wygaśnie!"
+
+msgid "Nepromeškejte svou odměnu! Platnost brzy skončí ⏳"
+msgstr "Nie przegap swojej nagrody! Wkrótce wygasa ⏳"
+
+msgid "Vaše body brzy expirují ⏳"
+msgstr "Twoje punkty wkrótce wygasną ⏳"
+
+msgid "Nezmeškejte svou odměnu!"
+msgstr "Nie przegap swojej nagrody!"
+
+msgid "Připsané body"
+msgstr "Dodane punkty"
+
+msgid "Body na účtu"
+msgstr "Stan punktów"
+
+msgid "Body, které vyprší"
+msgstr "Wygasające punkty"
+
+msgid "Tipy na nákup"
+msgstr "Pomysły na zakupy"
+
+msgid "Body uplatníte jako slevu na cokoli z e-shopu."
+msgstr ""
+"Punkty możesz wykorzystać jako rabat na cały asortyment naszego sklepu."
+
+msgid ""
+"Děkujeme za registraci. V účtu najdete své objednávky, adresy a věrnostní "
+"body."
+msgstr ""
+"Dziękujemy za rejestrację. Na koncie znajdziesz swoje zamówienia, adresy i "
+"punkty lojalnościowe."
+
+msgid "Uživatelské jméno"
+msgstr "Nazwa użytkownika"
+
+msgid "Nastavit heslo"
+msgstr "Ustaw hasło"
+
+msgid "Přejít do účtu"
+msgstr "Przejdź do mojego konta"
+
+msgid "Odkaz pro nastavení nového hesla."
+msgstr "Link do ustawienia nowego hasła."
+
+msgid ""
+"Někdo požádal o obnovení hesla k vašemu účtu. Nové heslo si nastavíte přes "
+"tlačítko níže."
+msgstr ""
+"Ktoś poprosił o zresetowanie hasła do Twojego konta. Nowe hasło możesz "
+"ustawić za pomocą przycisku poniżej."
+
+msgid "Nastavit nové heslo"
+msgstr "Ustaw nowe hasło"
+
+msgid "Pokud jste o změnu nežádali, e-mail ignorujte – heslo zůstane stejné."
+msgstr ""
+"Jeśli to nie Ty, zignoruj tę wiadomość – Twoje hasło pozostaje bez zmian."
+
+msgid "Ve věrnostním programu na vás čeká nová odměna."
+msgstr "Czeka na Ciebie nowa nagroda lojalnościowa."
+
+msgid ""
+"Získali jste odměnu ve věrnostním programu. Uplatníte ji při příští "
+"objednávce."
+msgstr ""
+"Otrzymałeś nagrodę lojalnościową. Możesz ją wykorzystać przy następnym "
+"zamówieniu."
+
+msgid "K narozeninám pro vás máme dárek."
+msgstr "Mamy dla Ciebie prezent urodzinowy."
+
+msgid ""
+"Všechno nejlepší k narozeninám! Jako poděkování za vaši přízeň jsme vám ve "
+"věrnostním programu připravili dárek."
+msgstr ""
+"Wszystkiego najlepszego! W podziękowaniu za Twoją lojalność przygotowaliśmy "
+"dla Ciebie prezent w naszym programie lojalnościowym."
+
+msgid "Dárek"
+msgstr "Prezent"
+
+msgid "Uplatnit dárek"
+msgstr "Wykorzystaj prezent"
+
+msgid "Ve věrnostním programu jste postoupili na vyšší úroveň."
+msgstr "Osiągnąłeś wyższy poziom w naszym programie lojalnościowym."
+
+msgid ""
+"Gratulujeme! Díky vašim nákupům jste ve věrnostním programu postoupili na "
+"vyšší úroveň."
+msgstr ""
+"Gratulacje! Dzięki Twoim zakupom osiągnąłeś wyższy poziom w naszym programie"
+" lojalnościowym."
+
+msgid "Nová úroveň"
+msgstr "Nowy poziom"
+
+msgid "Zobrazit výhody"
+msgstr "Zobacz korzyści"
+
+msgid "Váš účet je připravený"
+msgstr "Twoje konto jest gotowe"
+
+msgid "Nastavte si nové heslo"
+msgstr "Ustaw nowe hasło"
+
+msgid "Získali jste odměnu ve věrnostním programu"
+msgstr "Otrzymałeś nagrodę lojalnościową"
+
+msgid "Máte novou odměnu"
+msgstr "Masz nową nagrodę"
+
+msgid "Všechno nejlepší k narozeninám 🎂"
+msgstr "Wszystkiego najlepszego 🎂"
+
+msgid "Všechno nejlepší!"
+msgstr "Wszystkiego najlepszego!"
+
+msgid "Postoupili jste na vyšší úroveň věrnostního programu"
+msgstr "Osiągnąłeś nowy poziom lojalnościowy"
+
+msgid "Gratulujeme k nové úrovni"
+msgstr "Gratulujemy nowego poziomu"
+
+msgid ""
+"Děkujeme za objednávku. Zbývá ji zaplatit bankovním převodem – platební "
+"údaje a QR kód najdete níže. Jakmile se platba připíše na náš účet, pošleme "
+"vám e-mail s potvrzením a začneme objednávku připravovat."
+msgstr ""
+"Dziękujemy za zamówienie. Pozostała już tylko płatność przelewem – dane do "
+"płatności i kod QR znajdziesz poniżej. Gdy tylko płatność wpłynie na nasze "
+"konto, wyślemy Ci e-mail z potwierdzeniem i zaczniemy przygotowywać "
+"zamówienie."
+
+msgid "Neúspěšná platba – objednávka č. {order_number}"
+msgstr "Płatność nieudana – zamówienie nr {order_number}"
+
+msgid "Nová objednávka"
+msgstr "Nowe zamówienie"
+
+msgid "Nová objednávka č. {order_number}"
+msgstr "Nowe zamówienie nr {order_number}"
+
+msgid "Nové body ve věrnostním programu %s"
+msgstr "Nowe punkty w programie lojalnościowym %s"
+
+msgid "Objednávka zákazníka %s byla zrušena."
+msgstr "Zamówienie od %s zostało anulowane."
+
+msgid "Obnovení hesla na %s"
+msgstr "Reset hasła w %s"
+
+msgid "Otevřít v administraci"
+msgstr "Otwórz w panelu"
+
+msgid ""
+"Platba za objednávku zákazníka %s neprošla. Objednávka čeká na novou platbu."
+msgstr ""
+"Płatność za zamówienie od %s nie powiodła się. Zamówienie czeka na nową "
+"płatność."
+
+msgid "Přišla nová objednávka od zákazníka %s."
+msgstr "Nowe zamówienie od %s."
+
+msgid ""
+"Ukázka poznámky k objednávce – takto se zobrazí text, který napíšete do "
+"poznámky pro zákazníka."
+msgstr ""
+"Przykładowa notatka do zamówienia – tak będzie wyświetlany tekst, który "
+"piszesz jako klient."
+
+msgid "Váš účet na %s je připravený."
+msgstr "Twoje konto %s jest gotowe."
+
+msgid "Vítejte na %s"
+msgstr "Witamy w %s"
+
+msgid ""
+"Za nákupy na %s dostáváte body do věrnostního programu a při další "
+"objednávce je můžete uplatnit."
+msgstr ""
+"Za zakupy w %s zbierasz punkty lojalnościowe, które możesz wykorzystać przy "
+"kolejnym zamówieniu."
+
+msgid "Zpráva od %s"
+msgstr "Wiadomość od %s"
+
+msgid "Zrušená objednávka č. {order_number}"
+msgstr "Anulowane zamówienie nr {order_number}"
+
+msgid "Objednávka č. {order_number} je připravená k vyzvednutí"
+msgstr "Zamówienie nr {order_number} jest gotowe do odbioru"
+
+msgid "Objednávka je připravená k vyzvednutí"
+msgstr "Twoje zamówienie jest gotowe do odbioru"
+
+msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
+msgstr ""
+"Twoje zamówienie jest spakowane i gotowe do odbioru w naszym magazynie."
+
+msgid ""
+"Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgstr "Spakowaliśmy Twoje zamówienie, możesz je odebrać w naszym magazynie."
+
+msgid "Po–Pá 7:00–15:00, mimo státní svátky"
+msgstr "Pon–pt 7:00–15:00, z wyjątkiem świąt"
+
+msgid "Při vyzvednutí stačí nahlásit číslo objednávky %s."
+msgstr "Przy odbiorze wystarczy podać numer zamówienia %s."
+
+msgid "Navigovat na sklad"
+msgstr "Dojazd do magazynu"
+
+msgid "Připraveno k vyzvednutí"
+msgstr "Gotowe do odbioru"
+
+msgid "Zajeďte až na konec areálu – sklad najdete u velkých modrých vrat."
+msgstr ""
+"Wjedź na sam koniec terenu – magazyn znajdziesz przy dużej niebieskiej "
+"bramie."
