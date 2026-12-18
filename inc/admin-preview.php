@@ -153,6 +153,16 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 	$subject = $email->get_subject();
 	$html    = $email->style_inline( $email->get_content_html() );
 
+	$debug['mid'] = array(
+		'force'   => $GLOBALS['zg_email_force_locale'] ?? '-',
+		'preview' => $GLOBALS['zg_email_preview_locale'] ?? '-',
+		'key'     => $GLOBALS['zg_emails_locale'] ?? '-',
+		'tc'      => class_exists( 'WP_Translation_Controller' ) ? WP_Translation_Controller::get_instance()->get_locale() : '-',
+		'get'     => get_locale(),
+		'order'   => zg_emails_order_locale( $order ),
+		'test'    => __( 'Objednávka', 'bombora-email-bg-style' ),
+	);
+
 	unset( $GLOBALS['zg_email_force_locale'], $GLOBALS['zg_email_preview_locale'] );
 	if ( $lang && isset( $locales[ $lang ] ) ) {
 		remove_filter( 'locale', $zg_force, 999 );

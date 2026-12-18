@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.2] - 2026-12-18
+
+### Přidáno
+- Náhled (debug): stav jazyka během vykreslení.
+
 ## [1.7.1] - 2026-12-18
 
 ### Opraveno
