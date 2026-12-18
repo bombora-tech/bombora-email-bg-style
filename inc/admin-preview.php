@@ -162,6 +162,10 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 	}
 
 	$debug['force_after'] = $GLOBALS['zg_email_force_locale'] ?? '-';
+	foreach ( $order->get_items( 'shipping' ) as $zg_si ) {
+		$zg_key            = $zg_si->get_method_id() . $zg_si->get_instance_id() . '_shipping_method_title';
+		$debug['ship'][]   = array( $zg_key, $zg_si->get_name( 'edit' ), apply_filters( 'wpml_translate_single_string', $zg_si->get_name( 'edit' ), 'admin_texts_woocommerce_shipping', $zg_key, $lang ), $zg_si->get_name() );
+	}
 	// Kdo vypisuje bloky pod objednávkou (pro ladění cizích textů).
 	foreach ( array( 'woocommerce_email_after_order_table', 'woocommerce_email_order_meta', 'woocommerce_email_customer_details', 'woocommerce_email_before_order_table' ) as $zg_h ) {
 		$debug['hooks'][ $zg_h ] = array();
