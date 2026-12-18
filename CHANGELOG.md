@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.5] - 2026-12-18
+
+### Přidáno
+- Náhled (debug): přehled háků pod objednávkou a překladu dopravy.
+
 ## [1.6.4] - 2026-12-18
 
 ### Opraveno
