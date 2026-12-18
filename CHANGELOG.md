@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.5] - 2026-12-18
+
+### Opraveno
+- Texty e-mailu se během skládání berou z vlastní kopie .mo vynuceného jazyka (WPML String Translation k doméně přimíchával překlady jazyka webu).
+
 ## [1.7.4] - 2026-12-18
 
 ### Opraveno

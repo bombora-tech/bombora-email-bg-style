@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU/SK/DE/NL/FR/IT/PL. Modul Bombora Manageru.
- * Version:           1.7.4
+ * Version:           1.7.5
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.7.4' );
+define( 'ZG_EMAILS_VERSION', '1.7.5' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -144,20 +144,43 @@ function zg_emails_use_order_locale( $order ): void {
  * proto vracíme překlad přímo z načteného .mo vynuceného jazyka.
  */
 function zg_emails_own_translation( $translation, $text, $context = null, $plural = null, $number = null ) {
-	if ( empty( $GLOBALS['zg_email_force_locale'] ) ) {
+	$locale = (string) ( $GLOBALS['zg_email_force_locale'] ?? '' );
+	if ( '' === $locale ) {
 		return $translation;
 	}
-	global $l10n;
-	$t = $l10n['bombora-email-bg-style'] ?? null;
-	if ( ! is_object( $t ) ) {
-		return $translation;
+	$mo = zg_emails_private_mo( $locale );
+	if ( ! $mo ) {
+		return 0 === strpos( $locale, 'cs' ) ? ( null !== $plural && 1 !== (int) $number ? $plural : $text ) : $translation;
 	}
-	if ( null !== $plural ) {
-		$own = $t->translate_plural( $text, $plural, (int) $number, (string) $context );
-	} else {
-		$own = $t->translate( $text, (string) $context );
+	return null !== $plural
+		? $mo->translate_plural( $text, $plural, (int) $number, $context )
+		: $mo->translate( $text, $context );
+}
+
+/**
+ * Vlastní kopie .mo pro daný locale (mimo WordPress/WPML – nikdo ji nepřepíše ani nesloučí s jiným jazykem).
+ */
+function zg_emails_private_mo( string $locale ) {
+	static $cache = array();
+	if ( array_key_exists( $locale, $cache ) ) {
+		return $cache[ $locale ];
 	}
-	return ( is_string( $own ) && '' !== $own ) ? $own : $translation;
+	$file = ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-' . $locale . '.mo';
+	if ( ! file_exists( $file ) ) {
+		$same = glob( ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-' . substr( $locale, 0, 2 ) . '_*.mo' );
+		$file = $same ? $same[0] : $file;
+	}
+	$cache[ $locale ] = null;
+	if ( file_exists( $file ) ) {
+		if ( ! class_exists( 'MO' ) ) {
+			require_once ABSPATH . WPINC . '/pomo/mo.php';
+		}
+		$mo = new MO();
+		if ( $mo->import_from_file( $file ) ) {
+			$cache[ $locale ] = $mo;
+		}
+	}
+	return $cache[ $locale ];
 }
 add_filter( 'gettext_bombora-email-bg-style', static fn( $tr, $text ) => zg_emails_own_translation( $tr, $text ), 999, 2 );
 add_filter( 'gettext_with_context_bombora-email-bg-style', static fn( $tr, $text, $ctx ) => zg_emails_own_translation( $tr, $text, $ctx ), 999, 3 );
