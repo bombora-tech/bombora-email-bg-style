@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.0] - 2026-12-18
+
+### Přidáno
+- Předpokládané doručení podle e-shopu: od zabalení CZ/SK 2–3, DE 2–4, NL 3–5 pracovních dní (od předání dopravci o den méně); lze změnit v Nastavení e-shopu.
+- Svátky země doručení (SK, DE, NL) se k českým svátkům a víkendům nepočítají jako pracovní dny.
+
 ## [1.4.2] - 2026-12-18
 
 ### Opraveno

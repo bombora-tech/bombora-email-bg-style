@@ -318,6 +318,9 @@ function zg_emails_settings_form(): void {
 		'instagram'  => array( 'Instagram (URL, „-“ = nezobrazovat)', 'text' ),
 		'review'     => array( 'Tlačítko „Ohodnotit nákup“ (URL, prázdné = bez tlačítka)', 'text' ),
 		'loyalty'    => array( 'Stránka „Jak věrnostní program funguje“ (URL, jen s WPLoyalty)', 'text' ),
+		'eta_packed'  => array( 'Doručení od zabalení (pracovní dny, např. 2-4)', 'text' ),
+		'eta_shipped' => array( 'Doručení od předání dopravci (prázdné = o den méně)', 'text' ),
+		'holidays'    => array( 'Svátky země doručení (cz, sk, de, nl) – české se počítají vždy', 'text' ),
 	);
 	?>
 	<details style="margin:0 0 16px;max-width:720px;" <?php echo empty( $saved ) ? 'open' : ''; ?>>
@@ -349,7 +352,7 @@ add_action(
 		check_admin_referer( 'zg_emails_save_settings' );
 		$in  = isset( $_POST['zg'] ) && is_array( $_POST['zg'] ) ? wp_unslash( $_POST['zg'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$out = array();
-		foreach ( array( 'logo', 'shop_name', 'company', 'email', 'facebook', 'instagram', 'review', 'loyalty', 'logo_width' ) as $k ) {
+		foreach ( array( 'logo', 'shop_name', 'company', 'email', 'facebook', 'instagram', 'review', 'loyalty', 'logo_width', 'eta_packed', 'eta_shipped', 'holidays' ) as $k ) {
 			$v = trim( (string) ( $in[ $k ] ?? '' ) );
 			if ( '' === $v ) {
 				continue;

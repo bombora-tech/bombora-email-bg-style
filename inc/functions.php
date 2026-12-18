@@ -61,10 +61,42 @@ function zg_email_settings(): array {
 		'instagram'  => 'https://www.instagram.com/zGruzie.cz/',
 		'review'     => $is_zg ? 'https://www.facebook.com/zGruzie.cz/reviews' : '',
 		'loyalty'    => '',
+		// Doručení od zabalení (pracovní dny, „od-do“) a země pro svátky – výchozí podle domény e-shopu.
+		'eta_packed'  => zg_email_default_eta( $host ),
+		'eta_shipped' => '',
+		'holidays'    => zg_email_default_country( $host ),
 	);
 	$set = array_merge( $defaults, $saved );
 	// „-“ = záměrně prázdné (např. bez Facebooku).
 	return array_map( static fn( $v ) => '-' === $v ? '' : $v, $set );
+}
+
+/**
+ * Země e-shopu podle domény (sk, de, nl…), jinak cz.
+ */
+function zg_email_default_country( string $host ): string {
+	$tld = strtolower( (string) substr( strrchr( $host, '.' ) ?: '', 1 ) );
+	return in_array( $tld, array( 'sk', 'de', 'nl', 'pl', 'fr', 'it' ), true ) ? $tld : 'cz';
+}
+
+/**
+ * Výchozí doručení od zabalení (pracovní dny): CZ 2–3, SK 2–3, DE 2–4, NL 3–5.
+ */
+function zg_email_default_eta( string $host ): string {
+	$map = array( 'cz' => '2-3', 'sk' => '2-3', 'de' => '2-4', 'nl' => '3-5' );
+	return $map[ zg_email_default_country( $host ) ] ?? '3-5';
+}
+
+/**
+ * „2-4“ → [2, 4]; neplatné → null.
+ */
+function zg_email_parse_range( string $v ): ?array {
+	if ( ! preg_match( '/^\s*(\d{1,2})\s*(?:[-–]\s*(\d{1,2}))?\s*$/u', $v, $m ) ) {
+		return null;
+	}
+	$a = (int) $m[1];
+	$b = isset( $m[2] ) && '' !== $m[2] ? (int) $m[2] : $a;
+	return array( min( $a, $b ), max( $a, $b ) );
 }
 
 /**
@@ -207,20 +239,43 @@ function zg_email_stage_times( WC_Order $order ): array {
  * Jiný e-shop / země: filtr `zg_email_holidays`.
  */
 function zg_email_holidays( int $year ): array {
-	$fixed = array( '01-01', '05-01', '05-08', '07-05', '07-06', '09-28', '10-28', '11-17', '12-24', '12-25', '12-26' );
-	$days  = array_map( static fn( $md ) => $year . '-' . $md, $fixed );
+	static $cache = array();
+	$country = strtolower( (string) ( zg_email_settings()['holidays'] ?? 'cz' ) );
+	if ( isset( $cache[ $country . $year ] ) ) {
+		return $cache[ $country . $year ];
+	}
 
-	// Velikonoce (Gaussův algoritmus) → Velký pátek a Velikonoční pondělí.
+	// Velikonoční neděle (Gaussův algoritmus).
 	$a = $year % 19; $b = intdiv( $year, 100 ); $c = $year % 100; $d = intdiv( $b, 4 ); $e = $b % 4;
 	$f = intdiv( $b + 8, 25 ); $g = intdiv( $b - $f + 1, 3 ); $h = ( 19 * $a + $b - $d - $g + 15 ) % 30;
 	$i = intdiv( $c, 4 ); $k = $c % 4; $l = ( 32 + 2 * $e + 2 * $i - $h - $k ) % 7; $m = intdiv( $a + 11 * $h + 22 * $l, 451 );
 	$month  = intdiv( $h + $l - 7 * $m + 114, 31 );
 	$day    = ( ( $h + $l - 7 * $m + 114 ) % 31 ) + 1;
 	$easter = gmmktime( 12, 0, 0, $month, $day, $year );
-	$days[] = gmdate( 'Y-m-d', $easter - 2 * DAY_IN_SECONDS );
-	$days[] = gmdate( 'Y-m-d', $easter + DAY_IN_SECONDS );
+	$e_off  = static fn( int $n ) => gmdate( 'm-d', $easter + $n * DAY_IN_SECONDS );
 
-	return (array) apply_filters( 'zg_email_holidays', $days, $year );
+	// Sklad je v ČR → české svátky platí vždy, k nim svátky země doručení.
+	$sets = array(
+		'cz' => array( '01-01', '05-01', '05-08', '07-05', '07-06', '09-28', '10-28', '11-17', '12-24', '12-25', '12-26', $e_off( -2 ), $e_off( 1 ) ),
+		// SK: 1. 9. a 17. 11. už nejsou dny pracovního klidu; 8. 5. a 15. 9. v roce 2026 také ne.
+		'sk' => array_merge(
+			array( '01-01', '01-06', '05-01', '07-05', '08-29', '11-01', '12-24', '12-25', '12-26', $e_off( -2 ), $e_off( 1 ) ),
+			2026 === $year ? array() : array( '05-08', '09-15' )
+		),
+		// DE: celostátní svátky (zemské se neberou).
+		'de' => array( '01-01', '05-01', '10-03', '12-25', '12-26', $e_off( -2 ), $e_off( 1 ), $e_off( 39 ), $e_off( 50 ) ),
+		// NL: Koningsdag 27. 4. (v neděli 26. 4.), Bevrijdingsdag 5. 5. jen každých 5 let.
+		'nl' => array_merge(
+			array( '01-01', '12-25', '12-26', $e_off( 1 ), $e_off( 39 ), $e_off( 50 ) ),
+			array( 7 === (int) gmdate( 'N', gmmktime( 12, 0, 0, 4, 27, $year ) ) ? '04-26' : '04-27' ),
+			0 === $year % 5 ? array( '05-05' ) : array()
+		),
+	);
+
+	$md   = array_unique( array_merge( $sets['cz'], $sets[ $country ] ?? array() ) );
+	$days = array_map( static fn( $x ) => $year . '-' . $x, $md );
+
+	return $cache[ $country . $year ] = (array) apply_filters( 'zg_email_holidays', $days, $year );
 }
 
 /**
@@ -245,18 +300,28 @@ function zg_email_add_working_days( int $timestamp, int $days ): int {
 /**
  * Orientační doručení jako text, např. „čt 18. 12. – po 21. 12.“, nebo ''.
  *
- * Pravidlo (12/2026): od zabalení +2–3 pracovní dny, od předání dopravci +1–2 pracovní dny.
+ * Pravidlo: od zabalení podle nastavení e-shopu (CZ/SK 2–3, DE 2–4, NL 3–5 pracovních dní),
+ * od předání dopravci o den méně (lze nastavit zvlášť). Víkendy a svátky (ČR + země e-shopu) se nepočítají.
  * Potvrzení objednávky, doručeno a vrácení datum nemají.
  * Počty dní: filtr `zg_email_eta_days` (např. delší pro zahraniční e-shopy),
  * celý text: filtr `zg_email_eta`.
  */
+function zg_email_eta_rules(): array {
+	$set     = zg_email_settings();
+	$packed  = zg_email_parse_range( (string) $set['eta_packed'] ) ?? array( 2, 3 );
+	$shipped = zg_email_parse_range( (string) $set['eta_shipped'] )
+		?? array( max( 1, $packed[0] - 1 ), max( 1, $packed[1] - 1 ) ); // dopravce má zásilku zhruba den po zabalení
+
+	return array(
+		'packed'  => $packed,
+		'shipped' => $shipped,
+	);
+}
+
 function zg_email_eta( WC_Order $order, string $stage ): string {
 	$rules = (array) apply_filters(
 		'zg_email_eta_days',
-		array(
-			'packed'  => array( 2, 3 ),
-			'shipped' => array( 1, 2 ),
-		),
+		zg_email_eta_rules(),
 		$order
 	);
 
