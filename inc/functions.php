@@ -930,17 +930,28 @@ function zg_email_blog_url(): string {
  * Název dopravy v e-mailu v jazyce e-mailu: objednávka má uložený název v jazyce nákupu,
  * WPML ho přeloží podle řetězce admin_texts_woocommerce_shipping / {method}{instance}_shipping_method_title.
  */
-add_filter(
-	'woocommerce_order_item_get_name',
-	static function ( $name, $item ) {
-		$locale = (string) ( $GLOBALS['zg_email_force_locale'] ?? '' );
-		if ( '' === $locale || ! ( $item instanceof WC_Order_Item_Shipping ) || ! has_filter( 'wpml_translate_single_string' ) ) {
-			return $name;
-		}
-		$key = $item->get_method_id() . $item->get_instance_id() . '_shipping_method_title';
-		$tr  = apply_filters( 'wpml_translate_single_string', $name, 'admin_texts_woocommerce_shipping', $key, substr( $locale, 0, 2 ) );
+function zg_email_translate_shipping_name( string $name, $item ): string {
+	$locale = (string) ( $GLOBALS['zg_email_force_locale'] ?? '' );
+	if ( '' === $locale || ! ( $item instanceof WC_Order_Item_Shipping ) || ! has_filter( 'wpml_translate_single_string' ) ) {
+		return $name;
+	}
+	$key = $item->get_method_id() . $item->get_instance_id() . '_shipping_method_title';
+	$tr  = apply_filters( 'wpml_translate_single_string', $name, 'admin_texts_woocommerce_shipping', $key, substr( $locale, 0, 2 ) );
 
-		return ( is_string( $tr ) && '' !== $tr ) ? $tr : $name;
+	return ( is_string( $tr ) && '' !== $tr ) ? $tr : $name;
+}
+
+add_filter(
+	'woocommerce_order_shipping_method',
+	static function ( $names, $order ) {
+		if ( empty( $GLOBALS['zg_email_force_locale'] ) || ! ( $order instanceof WC_Order ) ) {
+			return $names;
+		}
+		$out = array();
+		foreach ( $order->get_shipping_methods() as $item ) {
+			$out[] = zg_email_translate_shipping_name( (string) $item->get_name( 'edit' ), $item );
+		}
+		return $out ? implode( ', ', $out ) : $names;
 	},
 	20,
 	2

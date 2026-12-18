@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.6] - 2026-12-18
+
+### Opraveno
+- Překlad názvu dopravy přes filtr woocommerce_order_shipping_method (řádek Doprava v souhrnu).
+
 ## [1.6.5] - 2026-12-18
 
 ### Přidáno
