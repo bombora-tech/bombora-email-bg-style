@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.2] - 2026-12-18
+
+### Opraveno
+- Šablony Zabaleno / Na cestě / K vyzvednutí / Vráceno na sklad se použijí i u starších tříd e-mailů v child šabloně (SK, DE, NL), které šablonu volají bez cesty „emails/“.
+
 ## [1.4.1] - 2026-12-18
 
 ### Opraveno
