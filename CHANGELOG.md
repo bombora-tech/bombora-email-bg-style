@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.6.2] - 2026-12-18
+
+### Opraveno
+- Překlady se nahrávají do aktuálně aktivního locale (WP 6.5+), takže jazyk e-mailu platí i po přepnutí jazyka WPML/WCML.
+
 ## [1.6.1] - 2026-12-18
 
 ### Přidáno
