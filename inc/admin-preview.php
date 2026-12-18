@@ -318,9 +318,9 @@ function zg_emails_settings_form(): void {
 		'instagram'  => array( 'Instagram (URL, „-“ = nezobrazovat)', 'text' ),
 		'review'     => array( 'Tlačítko „Ohodnotit nákup“ (URL, prázdné = bez tlačítka)', 'text' ),
 		'loyalty'    => array( 'Stránka „Jak věrnostní program funguje“ (URL, jen s WPLoyalty)', 'text' ),
-		'eta_packed'  => array( 'Doručení od zabalení (pracovní dny, např. 2-4)', 'text' ),
-		'eta_shipped' => array( 'Doručení od předání dopravci (prázdné = o den méně)', 'text' ),
-		'holidays'    => array( 'Svátky země doručení (cz, sk, de, nl) – české se počítají vždy', 'text' ),
+		'eta_countries'  => array( 'Doručení od zabalení podle země (pracovní dny; * = ostatní). Od předání dopravci o den méně.', 'text' ),
+		'pickup_address' => array( 'Osobní vyzvednutí – adresa (jen u dopravy „Osobní vyzvednutí“)', 'text' ),
+		'pickup_map'     => array( 'Osobní vyzvednutí – odkaz na mapu', 'text' ),
 	);
 	?>
 	<details style="margin:0 0 16px;max-width:720px;" <?php echo empty( $saved ) ? 'open' : ''; ?>>
@@ -352,14 +352,14 @@ add_action(
 		check_admin_referer( 'zg_emails_save_settings' );
 		$in  = isset( $_POST['zg'] ) && is_array( $_POST['zg'] ) ? wp_unslash( $_POST['zg'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$out = array();
-		foreach ( array( 'logo', 'shop_name', 'company', 'email', 'facebook', 'instagram', 'review', 'loyalty', 'logo_width', 'eta_packed', 'eta_shipped', 'holidays' ) as $k ) {
+		foreach ( array( 'logo', 'shop_name', 'company', 'email', 'facebook', 'instagram', 'review', 'loyalty', 'logo_width', 'eta_countries', 'pickup_address', 'pickup_map' ) as $k ) {
 			$v = trim( (string) ( $in[ $k ] ?? '' ) );
 			if ( '' === $v ) {
 				continue;
 			}
 			if ( '-' === $v ) {
 				$out[ $k ] = '-';
-			} elseif ( in_array( $k, array( 'logo', 'facebook', 'instagram', 'review', 'loyalty' ), true ) ) {
+			} elseif ( in_array( $k, array( 'logo', 'facebook', 'instagram', 'review', 'loyalty', 'pickup_map' ), true ) ) {
 				$out[ $k ] = esc_url_raw( $v );
 			} elseif ( 'email' === $k ) {
 				$out[ $k ] = sanitize_email( $v );

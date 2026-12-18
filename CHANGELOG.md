@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0] - 2026-12-18
+
+### Změněno
+- Předpokládané doručení podle země doručení objednávky: CZ/SK 2–3, DE 2–4, NL 3–5, ostatní 5–7 pracovních dní od zabalení (od předání dopravci o den méně). Svátky ČR + země doručení. Nastavení „CZ:2-3, …, *:5-7“.
+
+### Přidáno
+- „Zabaleno“ u osobního vyzvednutí (local_pickup): předmět/nadpis „připravená k vyzvednutí“, adresa skladu, otevírací doba, tlačítko na mapu, kroužek s fajfkou, časová osa bez dalšího kroku (CZ/EN/RU).
+
 ## [1.5.0] - 2026-12-18
 
 ### Přidáno

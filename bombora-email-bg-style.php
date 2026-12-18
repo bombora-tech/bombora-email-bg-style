@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU. Modul Bombora Manageru.
- * Version:           1.5.0
+ * Version:           1.6.0
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.5.0' );
+define( 'ZG_EMAILS_VERSION', '1.6.0' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -178,6 +178,10 @@ function zg_emails_texts(): array {
 			'subject' => __( 'Objednávka č. {order_number} je zabalená', 'bombora-email-bg-style' ),
 			'heading' => __( 'Objednávka je zabalená', 'bombora-email-bg-style' ),
 		),
+		'packed_order_pickup'       => array(
+			'subject' => __( 'Objednávka č. {order_number} je připravená k vyzvednutí', 'bombora-email-bg-style' ),
+			'heading' => __( 'Objednávka je připravená k vyzvednutí', 'bombora-email-bg-style' ),
+		),
 		'on_the_road'               => array(
 			'subject' => __( 'Objednávka č. {order_number} je na cestě', 'bombora-email-bg-style' ),
 			'heading' => __( 'Objednávka je na cestě', 'bombora-email-bg-style' ),
@@ -274,7 +278,12 @@ foreach ( array( 'subject', 'heading' ) as $zg_field ) {
 			static function ( $value, $object = null, $email = null ) use ( $zg_field, $zg_id ) {
 				zg_emails_use_email_locale( $email, $object );
 				$texts = zg_emails_texts();
-				$text  = $texts[ $zg_id ][ $zg_field ] ?? '';
+				$key   = $zg_id;
+				$order = ( $object instanceof WC_Order ) ? $object : ( ( is_object( $email ) && ( $email->object ?? null ) instanceof WC_Order ) ? $email->object : null );
+				if ( 'packed_order' === $zg_id && zg_email_is_pickup( $order ) ) {
+					$key = 'packed_order_pickup';
+				}
+				$text  = $texts[ $key ][ $zg_field ] ?? '';
 
 				if ( '' === $text ) {
 					return $value;

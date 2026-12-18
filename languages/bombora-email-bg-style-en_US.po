@@ -598,3 +598,27 @@ msgstr "Message from %s"
 
 msgid "Zrušená objednávka č. {order_number}"
 msgstr "Cancelled order #{order_number}"
+
+msgid "Objednávka č. {order_number} je připravená k vyzvednutí"
+msgstr "Order #{order_number} is ready for pickup"
+
+msgid "Objednávka je připravená k vyzvednutí"
+msgstr "Your order is ready for pickup"
+
+msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
+msgstr "Your order is packed and ready for pickup at our warehouse."
+
+msgid "Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgstr "We have packed your order and you can pick it up at our warehouse."
+
+msgid "Po–Pá 7:00–15:00, mimo státní svátky"
+msgstr "Mon–Fri 7:00–15:00, except public holidays"
+
+msgid "Při vyzvednutí stačí nahlásit číslo objednávky %s."
+msgstr "Just give us your order number %s when you pick it up."
+
+msgid "Navigovat na sklad"
+msgstr "Directions to the warehouse"
+
+msgid "Připraveno k vyzvednutí"
+msgstr "Ready for pickup"

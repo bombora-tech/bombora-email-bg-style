@@ -595,3 +595,27 @@ msgstr "Сообщение от %s"
 
 msgid "Zrušená objednávka č. {order_number}"
 msgstr "Отменённый заказ №{order_number}"
+
+msgid "Objednávka č. {order_number} je připravená k vyzvednutí"
+msgstr "Заказ №{order_number} готов к самовывозу"
+
+msgid "Objednávka je připravená k vyzvednutí"
+msgstr "Заказ готов к самовывозу"
+
+msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
+msgstr "Заказ упакован и готов к выдаче на нашем складе."
+
+msgid "Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgstr "Мы упаковали ваш заказ, его можно забрать на нашем складе."
+
+msgid "Po–Pá 7:00–15:00, mimo státní svátky"
+msgstr "Пн–Пт 7:00–15:00, кроме государственных праздников"
+
+msgid "Při vyzvednutí stačí nahlásit číslo objednávky %s."
+msgstr "При получении достаточно назвать номер заказа %s."
+
+msgid "Navigovat na sklad"
+msgstr "Маршрут до склада"
+
+msgid "Připraveno k vyzvednutí"
+msgstr "Готов к выдаче"

@@ -61,30 +61,15 @@ function zg_email_settings(): array {
 		'instagram'  => 'https://www.instagram.com/zGruzie.cz/',
 		'review'     => $is_zg ? 'https://www.facebook.com/zGruzie.cz/reviews' : '',
 		'loyalty'    => '',
-		// Doručení od zabalení (pracovní dny, „od-do“) a země pro svátky – výchozí podle domény e-shopu.
-		'eta_packed'  => zg_email_default_eta( $host ),
-		'eta_shipped' => '',
-		'holidays'    => zg_email_default_country( $host ),
+		// Doručení od zabalení podle země doručení (pracovní dny), „*“ = ostatní země.
+		'eta_countries' => 'CZ:2-3, SK:2-3, DE:2-4, NL:3-5, *:5-7',
+		// Osobní vyzvednutí (doprava local_pickup) – jen e-shopy, které ho mají.
+		'pickup_address' => $is_zg ? 'Sklad VonTom – zGruzie, Jiřice 3, 289 22 Jiřice' : '',
+		'pickup_map'     => $is_zg ? 'https://maps.app.goo.gl/1jUx6ZnV7X4fjPpz8' : '',
 	);
 	$set = array_merge( $defaults, $saved );
 	// „-“ = záměrně prázdné (např. bez Facebooku).
 	return array_map( static fn( $v ) => '-' === $v ? '' : $v, $set );
-}
-
-/**
- * Země e-shopu podle domény (sk, de, nl…), jinak cz.
- */
-function zg_email_default_country( string $host ): string {
-	$tld = strtolower( (string) substr( strrchr( $host, '.' ) ?: '', 1 ) );
-	return in_array( $tld, array( 'sk', 'de', 'nl', 'pl', 'fr', 'it' ), true ) ? $tld : 'cz';
-}
-
-/**
- * Výchozí doručení od zabalení (pracovní dny): CZ 2–3, SK 2–3, DE 2–4, NL 3–5.
- */
-function zg_email_default_eta( string $host ): string {
-	$map = array( 'cz' => '2-3', 'sk' => '2-3', 'de' => '2-4', 'nl' => '3-5' );
-	return $map[ zg_email_default_country( $host ) ] ?? '3-5';
 }
 
 /**
@@ -97,6 +82,51 @@ function zg_email_parse_range( string $v ): ?array {
 	$a = (int) $m[1];
 	$b = isset( $m[2] ) && '' !== $m[2] ? (int) $m[2] : $a;
 	return array( min( $a, $b ), max( $a, $b ) );
+}
+
+/**
+ * Země doručení objednávky (ISO kód, velká písmena), jinak fakturační, jinak výchozí země obchodu.
+ */
+function zg_email_order_country( $order ): string {
+	$c = '';
+	if ( $order instanceof WC_Order ) {
+		$c = $order->get_shipping_country() ?: $order->get_billing_country();
+	}
+	if ( ! $c && function_exists( 'wc_get_base_location' ) ) {
+		$c = (string) ( wc_get_base_location()['country'] ?? '' );
+	}
+	return strtoupper( (string) $c );
+}
+
+/**
+ * „CZ:2-3, SK:2-3, *:5-7“ → [ 'CZ' => [2,3], …, '*' => [5,7] ].
+ */
+function zg_email_parse_countries( string $v ): array {
+	$out = array();
+	foreach ( preg_split( '/[,;\n]+/', $v ) as $part ) {
+		if ( preg_match( '/^\s*([A-Za-z]{2}|\*)\s*[:=]\s*(.+)$/', $part, $m ) ) {
+			$r = zg_email_parse_range( $m[2] );
+			if ( $r ) {
+				$out[ strtoupper( $m[1] ) ] = $r;
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Osobní vyzvednutí (WooCommerce local_pickup / pickup_location)?
+ */
+function zg_email_is_pickup( $order ): bool {
+	if ( ! ( $order instanceof WC_Order ) ) {
+		return false;
+	}
+	foreach ( $order->get_shipping_methods() as $item ) {
+		if ( in_array( $item->get_method_id(), array( 'local_pickup', 'pickup_location' ), true ) ) {
+			return (bool) apply_filters( 'zg_email_is_pickup', true, $order );
+		}
+	}
+	return (bool) apply_filters( 'zg_email_is_pickup', false, $order );
 }
 
 /**
@@ -193,7 +223,14 @@ function zg_email_stage( $email ): string {
 		)
 	);
 
-	return (string) ( $map[ $email->id ] ?? '' );
+	$stage = (string) ( $map[ $email->id ] ?? '' );
+
+	// Osobní vyzvednutí: „Zabaleno“ je konečný stav → připraveno k vyzvednutí na skladu.
+	if ( 'packed' === $stage && zg_email_is_pickup( $email->object ) ) {
+		$stage = 'pickup_ready';
+	}
+
+	return $stage;
 }
 
 /**
@@ -236,11 +273,11 @@ function zg_email_stage_times( WC_Order $order ): array {
 
 /**
  * Svátky (Y-m-d), které se nepočítají jako pracovní dny. Výchozí: Česko (sklad je v ČR).
- * Jiný e-shop / země: filtr `zg_email_holidays`.
+ * K českým (sklad je v ČR) se přidají svátky země doručení (SK, DE, NL). Filtr `zg_email_holidays`.
  */
-function zg_email_holidays( int $year ): array {
+function zg_email_holidays( int $year, string $country = 'cz' ): array {
 	static $cache = array();
-	$country = strtolower( (string) ( zg_email_settings()['holidays'] ?? 'cz' ) );
+	$country = strtolower( $country );
 	if ( isset( $cache[ $country . $year ] ) ) {
 		return $cache[ $country . $year ];
 	}
@@ -275,19 +312,19 @@ function zg_email_holidays( int $year ): array {
 	$md   = array_unique( array_merge( $sets['cz'], $sets[ $country ] ?? array() ) );
 	$days = array_map( static fn( $x ) => $year . '-' . $x, $md );
 
-	return $cache[ $country . $year ] = (array) apply_filters( 'zg_email_holidays', $days, $year );
+	return $cache[ $country . $year ] = (array) apply_filters( 'zg_email_holidays', $days, $year, $country );
 }
 
 /**
  * Přičte N pracovních dní (bez víkendů a svátků) k datu (timestamp, časová zóna webu).
  */
-function zg_email_add_working_days( int $timestamp, int $days ): int {
+function zg_email_add_working_days( int $timestamp, int $days, string $country = 'cz' ): int {
 	$date = ( new DateTimeImmutable( '@' . $timestamp ) )->setTimezone( wp_timezone() )->setTime( 12, 0 );
 
 	while ( $days > 0 ) {
 		$date = $date->modify( '+1 day' );
 
-		if ( (int) $date->format( 'N' ) >= 6 || in_array( $date->format( 'Y-m-d' ), zg_email_holidays( (int) $date->format( 'Y' ) ), true ) ) {
+		if ( (int) $date->format( 'N' ) >= 6 || in_array( $date->format( 'Y-m-d' ), zg_email_holidays( (int) $date->format( 'Y' ), $country ), true ) ) {
 			continue;
 		}
 
@@ -300,28 +337,27 @@ function zg_email_add_working_days( int $timestamp, int $days ): int {
 /**
  * Orientační doručení jako text, např. „čt 18. 12. – po 21. 12.“, nebo ''.
  *
- * Pravidlo: od zabalení podle nastavení e-shopu (CZ/SK 2–3, DE 2–4, NL 3–5 pracovních dní),
- * od předání dopravci o den méně (lze nastavit zvlášť). Víkendy a svátky (ČR + země e-shopu) se nepočítají.
+ * Pravidlo: od zabalení podle země doručení (CZ/SK 2–3, DE 2–4, NL 3–5, ostatní 5–7 pracovních dní),
+ * od předání dopravci o den méně. Víkendy a svátky (ČR + země doručení) se nepočítají.
  * Potvrzení objednávky, doručeno a vrácení datum nemají.
  * Počty dní: filtr `zg_email_eta_days` (např. delší pro zahraniční e-shopy),
  * celý text: filtr `zg_email_eta`.
  */
-function zg_email_eta_rules(): array {
-	$set     = zg_email_settings();
-	$packed  = zg_email_parse_range( (string) $set['eta_packed'] ) ?? array( 2, 3 );
-	$shipped = zg_email_parse_range( (string) $set['eta_shipped'] )
-		?? array( max( 1, $packed[0] - 1 ), max( 1, $packed[1] - 1 ) ); // dopravce má zásilku zhruba den po zabalení
+function zg_email_eta_rules( $order = null ): array {
+	$map     = zg_email_parse_countries( (string) zg_email_settings()['eta_countries'] );
+	$country = zg_email_order_country( $order );
+	$packed  = $map[ $country ] ?? ( $map['*'] ?? array( 5, 7 ) );
 
 	return array(
 		'packed'  => $packed,
-		'shipped' => $shipped,
+		'shipped' => array( max( 1, $packed[0] - 1 ), max( 1, $packed[1] - 1 ) ), // dopravce má zásilku zhruba den po zabalení
 	);
 }
 
 function zg_email_eta( WC_Order $order, string $stage ): string {
 	$rules = (array) apply_filters(
 		'zg_email_eta_days',
-		zg_email_eta_rules(),
+		zg_email_eta_rules( $order ),
 		$order
 	);
 
@@ -330,8 +366,9 @@ function zg_email_eta( WC_Order $order, string $stage ): string {
 	if ( isset( $rules[ $stage ] ) ) {
 		$times = zg_email_stage_times( $order );
 		$base  = ! empty( $times[ $stage ] ) ? (int) $times[ $stage ] : time();
-		$from  = zg_email_add_working_days( $base, (int) $rules[ $stage ][0] );
-		$to    = zg_email_add_working_days( $base, (int) $rules[ $stage ][1] );
+		$cc    = strtolower( zg_email_order_country( $order ) ?: 'cz' );
+		$from  = zg_email_add_working_days( $base, (int) $rules[ $stage ][0], $cc );
+		$to    = zg_email_add_working_days( $base, (int) $rules[ $stage ][1], $cc );
 
 		$eta = $from === $to
 			? zg_email_format_day( $from )
@@ -364,6 +401,7 @@ function zg_email_ring_html( string $stage ): string {
 		'returned'  => 'zg-ring-returned.png',
 		'failed'    => 'zg-ring-failed.png',
 		'pickup'    => 'zg-ring-3.png',
+		'pickup_ready' => 'zg-ring-pickup.png',
 	);
 
 	if ( empty( $files[ $stage ] ) ) {
@@ -378,6 +416,7 @@ function zg_email_ring_html( string $stage ): string {
 		'returned'  => __( 'Zásilka se vrátila', 'bombora-email-bg-style' ),
 		'failed'    => __( 'Platba neprošla', 'bombora-email-bg-style' ),
 		'pickup'    => __( 'Objednávka čeká na vyzvednutí', 'bombora-email-bg-style' ),
+		'pickup_ready' => __( 'Objednávka je připravená k vyzvednutí', 'bombora-email-bg-style' ),
 	);
 
 	return '<img src="' . esc_url( zg_email_config()['assets'] . $files[ $stage ] ) . '" width="120" height="120" alt="' . esc_attr( $alt[ $stage ] ) . '" class="zg-ring" />';
@@ -395,6 +434,16 @@ function zg_email_timeline_html( WC_Order $order, string $stage, string $eta = '
 		'shipped'   => __( 'Předáno dopravci', 'bombora-email-bg-style' ),
 		'delivered' => __( 'Doručeno', 'bombora-email-bg-style' ),
 	);
+
+	// Osobní vyzvednutí: jen „přijato → připraveno k vyzvednutí“ (konečný stav, bez dalšího kroku).
+	if ( 'pickup_ready' === $stage ) {
+		$labels = array(
+			'received' => $labels['received'],
+			'packed'   => __( 'Připraveno k vyzvednutí', 'bombora-email-bg-style' ),
+		);
+		$stage  = 'packed';
+	}
+
 	$order_keys = array_keys( $labels );
 	$current    = array_search( $stage, $order_keys, true );
 
