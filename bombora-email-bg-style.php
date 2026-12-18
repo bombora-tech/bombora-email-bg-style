@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU/SK/DE/NL/FR/IT/PL. Modul Bombora Manageru.
- * Version:           1.7.2
+ * Version:           1.7.3
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.7.2' );
+define( 'ZG_EMAILS_VERSION', '1.7.3' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -63,7 +63,17 @@ function zg_emails_load_textdomain(): void {
 		$file = $same ? $same[0] : $file;
 	}
 	if ( file_exists( $file ) ) {
-		load_textdomain( 'bombora-email-bg-style', $file, $bucket );
+		if ( class_exists( 'WP_Translation_Controller' ) && class_exists( 'WP_Translations' ) ) {
+			// Přímo do controlleru: load_textdomain() prochází filtry (WPML String Translation umí cestu k .mo
+			// přesměrovat podle aktuálního locale), takže by se místo vynuceného jazyka načetl jazyk webu.
+			global $l10n;
+			$controller = WP_Translation_Controller::get_instance();
+			if ( $controller->load_file( $file, 'bombora-email-bg-style', $bucket ) ) {
+				$l10n['bombora-email-bg-style'] = new WP_Translations( $controller, 'bombora-email-bg-style' );
+			}
+		} else {
+			load_textdomain( 'bombora-email-bg-style', $file, $bucket );
+		}
 	}
 
 	$GLOBALS['zg_emails_locale'] = $key;

@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.3] - 2026-12-18
+
+### Opraveno
+- Jazyk e-mailu na webech s WPML, kde výchozí jazyk webu má vlastní překlad (FR): .mo se nahrává přímo do WP_Translation_Controller, bez filtrů, které ho přesměrovaly na jazyk webu.
+
 ## [1.7.2] - 2026-12-18
 
 ### Přidáno
