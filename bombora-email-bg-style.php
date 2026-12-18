@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU/SK/DE/NL/FR/IT/PL. Modul Bombora Manageru.
- * Version:           1.7.3
+ * Version:           1.7.4
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.7.3' );
+define( 'ZG_EMAILS_VERSION', '1.7.4' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -137,6 +137,31 @@ function zg_emails_use_order_locale( $order ): void {
 	}
 	zg_emails_load_textdomain();
 }
+
+/**
+ * Naše .mo má poslední slovo: WPML String Translation umí texty domény překládat přes filtr gettext
+ * podle svého aktuálního jazyka (a svých uložených, případně starších překladů). Během skládání e-mailu
+ * proto vracíme překlad přímo z načteného .mo vynuceného jazyka.
+ */
+function zg_emails_own_translation( $translation, $text, $context = null, $plural = null, $number = null ) {
+	if ( empty( $GLOBALS['zg_email_force_locale'] ) ) {
+		return $translation;
+	}
+	global $l10n;
+	$t = $l10n['bombora-email-bg-style'] ?? null;
+	if ( ! is_object( $t ) ) {
+		return $translation;
+	}
+	if ( null !== $plural ) {
+		$own = $t->translate_plural( $text, $plural, (int) $number, (string) $context );
+	} else {
+		$own = $t->translate( $text, (string) $context );
+	}
+	return ( is_string( $own ) && '' !== $own ) ? $own : $translation;
+}
+add_filter( 'gettext_bombora-email-bg-style', static fn( $tr, $text ) => zg_emails_own_translation( $tr, $text ), 999, 2 );
+add_filter( 'gettext_with_context_bombora-email-bg-style', static fn( $tr, $text, $ctx ) => zg_emails_own_translation( $tr, $text, $ctx ), 999, 3 );
+add_filter( 'ngettext_bombora-email-bg-style', static fn( $tr, $single, $plural, $n ) => zg_emails_own_translation( $tr, $single, null, $plural, $n ), 999, 4 );
 
 add_action( 'init', 'zg_emails_load_textdomain', 1 );
 add_action( 'change_locale', 'zg_emails_load_textdomain' );

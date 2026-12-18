@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.4] - 2026-12-18
+
+### Opraveno
+- Během skládání e-mailu mají přednost překlady z .mo pluginu před překlady WPML String Translation (ty se řídí jazykem WPML a mohou být zastaralé).
+
 ## [1.7.3] - 2026-12-18
 
 ### Opraveno
