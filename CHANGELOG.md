@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.8] - 2026-12-18
+
+### Zabezpečení
+- Náhled e-mailu (admin-post) posílá Content-Security-Policy bez skriptů a formulářů, nosniff, no-referrer a no-cache.
+- Odstraněn ladicí výpis (háky, locale, doprava) z náhledu.
+- Tlačítka: varianta jen z povolených hodnot.
+
 ## [1.7.7] - 2026-12-18
 
 ### Odebráno

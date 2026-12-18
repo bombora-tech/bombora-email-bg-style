@@ -511,7 +511,8 @@ function zg_email_url( string $url ): string {
  * Tlačítko (bulletproof – plná plocha klikatelná i v Outlooku přes padding na <a>).
  */
 function zg_email_button( string $url, string $label, string $variant = 'primary' ): string {
-	$c  = zg_email_config()['colors'];
+	$variant = 'secondary' === $variant ? 'secondary' : 'primary';
+	$c       = zg_email_config()['colors'];
 	$bg = 'primary' === $variant ? $c['button'] : '#FFFFFF';
 	$fg = 'primary' === $variant ? '#FFFFFF' : $c['text'];
 	$bd = 'primary' === $variant ? $c['button'] : '#D8D3CA';

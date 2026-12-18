@@ -153,15 +153,6 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 	$subject = $email->get_subject();
 	$html    = $email->style_inline( $email->get_content_html() );
 
-	$debug['mid'] = array(
-		'force'   => $GLOBALS['zg_email_force_locale'] ?? '-',
-		'preview' => $GLOBALS['zg_email_preview_locale'] ?? '-',
-		'key'     => $GLOBALS['zg_emails_locale'] ?? '-',
-		'tc'      => class_exists( 'WP_Translation_Controller' ) ? WP_Translation_Controller::get_instance()->get_locale() : '-',
-		'get'     => get_locale(),
-		'order'   => zg_emails_order_locale( $order ),
-		'test'    => __( 'Objednávka', 'bombora-email-bg-style' ),
-	);
 
 	unset( $GLOBALS['zg_email_force_locale'], $GLOBALS['zg_email_preview_locale'] );
 	if ( $lang && isset( $locales[ $lang ] ) ) {
@@ -172,26 +163,6 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 	}
 
 	$debug['force_after'] = $GLOBALS['zg_email_force_locale'] ?? '-';
-	foreach ( $order->get_items( 'shipping' ) as $zg_si ) {
-		$zg_key            = $zg_si->get_method_id() . $zg_si->get_instance_id() . '_shipping_method_title';
-		$debug['ship'][]   = array( $zg_key, $zg_si->get_name( 'edit' ), apply_filters( 'wpml_translate_single_string', $zg_si->get_name( 'edit' ), 'admin_texts_woocommerce_shipping', $zg_key, $lang ), $zg_si->get_name() );
-	}
-	// Kdo vypisuje bloky pod objednávkou (pro ladění cizích textů).
-	foreach ( array( 'woocommerce_email_after_order_table', 'woocommerce_email_order_meta', 'woocommerce_email_customer_details', 'woocommerce_email_before_order_table' ) as $zg_h ) {
-		$debug['hooks'][ $zg_h ] = array();
-		foreach ( (array) ( $GLOBALS['wp_filter'][ $zg_h ]->callbacks ?? array() ) as $zg_prio => $zg_cbs ) {
-			foreach ( $zg_cbs as $zg_cb ) {
-				$f = $zg_cb['function'];
-				if ( is_array( $f ) ) {
-					$f = ( is_object( $f[0] ) ? get_class( $f[0] ) : $f[0] ) . '::' . $f[1];
-				} elseif ( $f instanceof Closure ) {
-					$r = new ReflectionFunction( $f );
-					$f = 'closure@' . str_replace( WP_PLUGIN_DIR, '', (string) $r->getFileName() ) . ':' . $r->getStartLine();
-				}
-				$debug['hooks'][ $zg_h ][] = $zg_prio . ' ' . $f;
-			}
-		}
-	}
 	$debug['lang_prop']   = $email->lang ?? '-';
 	return array( 'subject' => $subject, 'html' => $html, 'debug' => $debug );
 }
@@ -221,12 +192,14 @@ add_action(
 			sanitize_key( wp_unslash( $_GET['lang'] ?? '' ) )
 		);
 
+		nocache_headers();
 		header( 'Content-Type: text/html; charset=utf-8' );
+		// Náhled je jen statické HTML e-mailu: žádné skripty, formuláře ani vkládání do cizích stránek.
+		header( "Content-Security-Policy: default-src 'none'; img-src * data:; style-src 'unsafe-inline' *; font-src *; frame-ancestors 'self'; form-action 'none'; base-uri 'none'" );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Referrer-Policy: no-referrer' );
 		if ( ! is_wp_error( $result ) ) {
 			echo '<meta name="zg-subject" content="' . esc_attr( $result['subject'] ) . '">';
-		}
-		if ( ! is_wp_error( $result ) && ! empty( $_GET['debug'] ) ) {
-			echo '<!-- zg-debug ' . esc_html( wp_json_encode( $result['debug'] ) ) . ' -->';
 		}
 		echo is_wp_error( $result ) ? esc_html( $result->get_error_message() ) : $result['html']; // phpcs:ignore WordPress.Security.EscapeOutput
 		exit;
