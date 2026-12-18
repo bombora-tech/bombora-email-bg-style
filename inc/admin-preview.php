@@ -43,10 +43,45 @@ function zg_emails_preview_types(): array {
 }
 
 /**
+ * Ukázková (neuložená) objednávka pro e-shop, který ještě nemá žádnou objednávku.
+ */
+function zg_emails_sample_order( string $lang = '' ) {
+	$order = new WC_Order();
+	$base  = wc_get_base_location();
+	$order->set_currency( get_woocommerce_currency() );
+	$order->set_billing_first_name( 'Test' );
+	$order->set_billing_last_name( 'Zákazník' );
+	$order->set_billing_email( wp_get_current_user()->user_email );
+	$order->set_billing_country( $base['country'] ?? '' );
+	$order->set_billing_city( 'Test' );
+	$order->set_shipping_first_name( 'Test' );
+	$order->set_shipping_last_name( 'Zákazník' );
+	$order->set_shipping_country( $base['country'] ?? '' );
+	$order->set_shipping_city( 'Test' );
+	foreach ( wc_get_products( array( 'limit' => 3, 'status' => 'publish', 'stock_status' => 'instock', 'type' => array( 'simple' ), 'orderby' => 'date', 'order' => 'DESC' ) ) as $product ) {
+		$order->add_product( $product, 1 );
+	}
+	$ship = new WC_Order_Item_Shipping();
+	$ship->set_method_title( 'Doprava' );
+	$ship->set_total( 5 );
+	$order->add_item( $ship );
+	$order->set_payment_method_title( 'Card' );
+	$order->set_date_created( time() );
+	$order->set_status( 'processing' );
+	if ( $lang ) {
+		$order->update_meta_data( 'wpml_language', $lang );
+	}
+	$order->calculate_totals( false );
+	add_filter( 'woocommerce_order_number', static fn( $n, $o ) => ( $o instanceof WC_Order && 0 === $o->get_id() ) ? 'TEST' : $n, 10, 2 );
+
+	return $order;
+}
+
+/**
  * Vykreslí e-mail: [ 'subject' => …, 'html' => … ] nebo WP_Error.
  */
 function zg_emails_render_preview( string $email_id, int $order_id, string $lang ) {
-	$order = wc_get_order( $order_id );
+	$order = $order_id ? wc_get_order( $order_id ) : zg_emails_sample_order( $lang );
 
 	if ( ! $order ) {
 		return new WP_Error( 'zg_no_order', 'Objednávka nenalezena.' );
@@ -256,7 +291,12 @@ function zg_emails_preview_page(): void {
 			$query['meta_value'] = $lang; // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 		$latest = wc_get_orders( $query );
-		$order  = $latest ? (int) $latest[0] : 0;
+		if ( ! $latest ) {
+			unset( $query['status'] );
+			$query['type'] = 'shop_order';
+			$latest        = wc_get_orders( $query );
+		}
+		$order = $latest ? (int) $latest[0] : 0; // 0 = ukázková objednávka (nový e-shop bez objednávek)
 	}
 	$order_lang = $order ? (string) ( wc_get_order( $order ) ? wc_get_order( $order )->get_meta( 'wpml_language' ) : '' ) : '';
 

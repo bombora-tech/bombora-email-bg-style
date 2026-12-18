@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.6] - 2026-12-18
+
+### Přidáno
+- Náhled na e-shopu bez objednávek: ukázková neuložená objednávka (č. „TEST“) z posledních produktů.
+
 ## [1.7.5] - 2026-12-18
 
 ### Opraveno
