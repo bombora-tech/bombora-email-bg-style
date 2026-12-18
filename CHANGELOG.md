@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.7] - 2026-12-18
+
+### Odebráno
+- Ukázková objednávka z 1.7.6: při vykreslení ji jiné pluginy uložily jako skutečnou objednávku. Náhled vyžaduje existující objednávku.
+
 ## [1.7.6] - 2026-12-18
 
 ### Přidáno
