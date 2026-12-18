@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU/SK/DE/NL/FR/IT/PL. Modul Bombora Manageru.
- * Version:           1.7.0
+ * Version:           1.7.1
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.7.0' );
+define( 'ZG_EMAILS_VERSION', '1.7.1' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -42,7 +42,12 @@ function zg_emails_load_textdomain(): void {
 	// switch_to_locale() / restore_current_locale() smaže všechny načtené překlady → kontrolujeme i skutečný stav.
 	// WP 6.5+ ukládá překlady podle aktuálního locale → nahráváme do „kbelíku“ právě aktivního locale
 	// (WPML/WCML může mezitím přepnout na jazyk objednávky nebo administrátora).
-	$bucket = (string) get_locale();
+	$bucket = class_exists( 'WP_Translation_Controller' )
+		? (string) WP_Translation_Controller::get_instance()->get_locale()
+		: (string) get_locale();
+	if ( '' === $bucket ) {
+		$bucket = (string) get_locale();
+	}
 	$key    = $locale . '|' . $bucket;
 
 	if ( ( $GLOBALS['zg_emails_locale'] ?? '' ) === $key && ( 0 === strpos( $locale, 'cs' ) || is_textdomain_loaded( 'bombora-email-bg-style' ) ) ) {

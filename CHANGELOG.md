@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.1] - 2026-12-18
+
+### Opraveno
+- Překlady se nahrávají do locale, které skutečně používá WordPress pro vyhledání překladů (WP_Translation_Controller), i když filtr „locale“ vrací jiný jazyk.
+
 ## [1.7.0] - 2026-12-18
 
 ### Přidáno
