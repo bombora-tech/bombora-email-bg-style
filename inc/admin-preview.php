@@ -128,9 +128,10 @@ function zg_emails_render_preview( string $email_id, int $order_id, string $lang
 		'mo'      => file_exists( ZG_EMAILS_DIR . 'languages/bombora-email-bg-style-' . get_locale() . '.mo' ),
 		'wpml'    => apply_filters( 'wpml_current_language', null ),
 	);
-	// Náhled = stav po vypnutí Email Template Customizeru: jeho filtry předmětu/nadpisu dočasně odpojíme.
-	foreach ( array( 'woocommerce_email_subject_' . $email_id, 'woocommerce_email_heading_' . $email_id ) as $zg_hook ) {
-		if ( empty( $GLOBALS['wp_filter'][ $zg_hook ] ) ) {
+	// Náhled = stav po vypnutí Email Template Customizeru: v tomto požadavku odpojíme všechny jeho háky
+	// (šablony, obsah, předměty) – na odesílání zákazníkům to nemá vliv.
+	foreach ( array_keys( $GLOBALS['wp_filter'] ) as $zg_hook ) {
+		if ( empty( $GLOBALS['wp_filter'][ $zg_hook ] ) || ! is_object( $GLOBALS['wp_filter'][ $zg_hook ] ) ) {
 			continue;
 		}
 		foreach ( $GLOBALS['wp_filter'][ $zg_hook ]->callbacks as $zg_prio => $zg_cbs ) {

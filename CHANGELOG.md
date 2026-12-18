@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.4.1] - 2026-12-18
+
+### Opraveno
+- Náhled e-mailů ukazuje nový design i na webech, kde je ještě zapnutý Email Template Customizer (jeho háky se v náhledu odpojí).
+
 ## [1.4.0] - 2026-12-18
 
 ### Přidáno
