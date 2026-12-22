@@ -48,7 +48,7 @@ function zg_emails_preview_types(): array {
 function zg_emails_render_preview( string $email_id, int $order_id, string $lang ) {
 	$order = $order_id ? wc_get_order( $order_id ) : false;
 
-	if ( ! $order ) {
+	if ( ! $order instanceof WC_Order ) {
 		return new WP_Error( 'zg_no_order', 'Objednávka nenalezena – e-shop zatím nemá žádnou objednávku k náhledu.' );
 	}
 
@@ -223,7 +223,7 @@ function zg_emails_preview_page(): void {
 
 	// E-mail se vykreslí v jazyce objednávky (WPML) → bez zadaného ID vezmeme poslední objednávku ve zvoleném jazyce.
 	if ( ! $order || ! empty( $_REQUEST['auto'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-		$query = array( 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'status' => array( 'wc-completed', 'wc-processing', 'wc-arrival-shipment', 'wc-zabaleno' ) );
+		$query = array( 'type' => 'shop_order', 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC', 'return' => 'ids', 'status' => array( 'wc-completed', 'wc-processing', 'wc-arrival-shipment', 'wc-zabaleno' ) );
 		if ( zg_emails_default_lang() !== $lang ) {
 			$query['meta_key']   = 'wpml_language'; // phpcs:ignore WordPress.DB.SlowDBQuery
 			$query['meta_value'] = $lang; // phpcs:ignore WordPress.DB.SlowDBQuery

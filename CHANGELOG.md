@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.11] - 2026-12-22
+
+### Opraveno
+- Náhled e-mailů v administraci: jako poslední objednávku už nevybere záznam o vrácení peněz (náhled zůstal prázdný).
+
 ## [1.7.10] - 2026-12-22
 
 ### Opraveno
