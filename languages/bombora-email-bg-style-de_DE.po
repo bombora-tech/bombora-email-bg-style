@@ -613,3 +613,30 @@ msgstr ""
 
 msgid "č. %s"
 msgstr "Nr. %s"
+
+msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
+msgstr "Ihre Bestellung ist verpackt und liegt in unserem Lager zur Abholung bereit."
+
+msgid "Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgstr "Wir haben Ihre Bestellung verpackt. Sie können sie in unserem Lager abholen."
+
+msgid "Zajeďte až na konec areálu – sklad najdete u velkých modrých vrat."
+msgstr "Fahren Sie bis zum Ende des Geländes – das Lager befindet sich bei den großen blauen Toren."
+
+msgid "Po–Pá 7:00–15:00, mimo státní svátky"
+msgstr "Mo–Fr 7:00–15:00 Uhr, außer an tschechischen Feiertagen"
+
+msgid "Při vyzvednutí stačí nahlásit číslo objednávky %s."
+msgstr "Nennen Sie bei der Abholung einfach die Bestellnummer %s."
+
+msgid "Navigovat na sklad"
+msgstr "Route zum Lager"
+
+msgid "Objednávka č. {order_number} je připravená k vyzvednutí"
+msgstr "Bestellung Nr. {order_number} ist zur Abholung bereit"
+
+msgid "Objednávka je připravená k vyzvednutí"
+msgstr "Ihre Bestellung ist zur Abholung bereit"
+
+msgid "Připraveno k vyzvednutí"
+msgstr "Zur Abholung bereit"

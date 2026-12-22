@@ -3,7 +3,7 @@
  * Plugin Name:       Email BG Style
  * Plugin URI:        https://github.com/bombora-tech/bombora-email-bg-style
  * Description:       Jednotný design e-mailů WooCommerce a WPLoyalty (kroužek stavu, časová osa, orientační doručení, sledovací čísla z Flash Services, QR platba, doporučené produkty). Nahrazuje Email Template Customizer. Texty CS/EN/RU/SK/DE/NL/FR/IT/PL. Modul Bombora Manageru.
- * Version:           1.7.8
+ * Version:           1.7.9
  * Author:            Bombora group s.r.o.
  * Text Domain:       bombora-email-bg-style
  * Domain Path:       /languages
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZG_EMAILS_VERSION', '1.7.8' );
+define( 'ZG_EMAILS_VERSION', '1.7.9' );
 define( 'ZG_EMAILS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZG_EMAILS_URL', plugin_dir_url( __FILE__ ) );
 
@@ -341,6 +341,31 @@ function zg_emails_texts(): array {
 	);
 }
 
+/**
+ * Doplní {order_number} a {order_date} přímo z objednávky. Třídy e-mailů ze starších snippetů / child šablony
+ * (packed_order, on_the_road, ready_to_pick…) tyto zástupné texty nemají, takže by zůstaly v předmětu nevyplněné.
+ */
+function zg_emails_fill_order_placeholders( $text, $order ) {
+	if ( ! is_string( $text ) || ! ( $order instanceof WC_Order ) || false === strpos( $text, '{order_' ) ) {
+		return $text;
+	}
+	return str_replace(
+		array( '{order_number}', '{order_date}' ),
+		array( (string) $order->get_order_number(), (string) wc_format_datetime( $order->get_date_created() ) ),
+		$text
+	);
+}
+
+// Totéž pro ostatní texty e-mailu (doplňkový obsah, předměty mimo náš seznam), které jdou přes WC_Email::format_string().
+add_filter(
+	'woocommerce_email_format_string',
+	static function ( $text, $email = null ) {
+		return zg_emails_fill_order_placeholders( $text, is_object( $email ) ? ( $email->object ?? null ) : null );
+	},
+	20,
+	2
+);
+
 foreach ( array( 'subject', 'heading' ) as $zg_field ) {
 	// Faktura má pro zaplacenou objednávku vlastní filtr (…_customer_invoice_paid) – použijeme stejné texty.
 	foreach ( array_merge( array_keys( zg_emails_texts_ids() ), array( 'customer_invoice_paid' ) ) as $zg_hook_id ) {
@@ -360,6 +385,8 @@ foreach ( array( 'subject', 'heading' ) as $zg_field ) {
 				if ( '' === $text ) {
 					return $value;
 				}
+
+				$text = zg_emails_fill_order_placeholders( $text, $order );
 
 				return ( is_object( $email ) && method_exists( $email, 'format_string' ) ) ? $email->format_string( $text ) : $text;
 			},

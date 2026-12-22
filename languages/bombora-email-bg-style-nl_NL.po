@@ -607,3 +607,30 @@ msgstr ""
 
 msgid "č. %s"
 msgstr "#%s"
+
+msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
+msgstr "Je bestelling is ingepakt en ligt klaar om op te halen in ons magazijn."
+
+msgid "Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgstr "We hebben je bestelling ingepakt. Je kunt haar ophalen in ons magazijn."
+
+msgid "Zajeďte až na konec areálu – sklad najdete u velkých modrých vrat."
+msgstr "Rijd door tot het einde van het terrein – het magazijn vind je bij de grote blauwe poort."
+
+msgid "Po–Pá 7:00–15:00, mimo státní svátky"
+msgstr "Ma–vr 7:00–15:00 uur, behalve op Tsjechische feestdagen"
+
+msgid "Při vyzvednutí stačí nahlásit číslo objednávky %s."
+msgstr "Noem bij het ophalen gewoon je bestelnummer %s."
+
+msgid "Navigovat na sklad"
+msgstr "Route naar het magazijn"
+
+msgid "Objednávka č. {order_number} je připravená k vyzvednutí"
+msgstr "Bestelling #{order_number} is klaar om op te halen"
+
+msgid "Objednávka je připravená k vyzvednutí"
+msgstr "Je bestelling is klaar om op te halen"
+
+msgid "Připraveno k vyzvednutí"
+msgstr "Klaar om op te halen"

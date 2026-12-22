@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.7.9] - 2026-12-22
+
+### Opraveno
+- Číslo objednávky v předmětu e-mailu: `{order_number}` (a `{order_date}`) se doplňuje přímo z objednávky. Dřív zůstal nevyplněný u e-mailů, jejichž třída pochází ze staršího snippetu nebo child šablony (zabaleno, na cestě, k vyzvednutí).
+- DE, NL, SK: doplněno 9 chybějících textů e-mailu „připraveno k osobnímu vyzvednutí“ (odcházely česky).
+
 ## [1.7.8] - 2026-12-18
 
 ### Zabezpečení

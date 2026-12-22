@@ -593,3 +593,30 @@ msgstr ""
 
 msgid "č. %s"
 msgstr "č. %s"
+
+msgid "Objednávka je zabalená a připravená k vyzvednutí na našem skladu."
+msgstr "Objednávka je zabalená a pripravená na vyzdvihnutie v našom sklade."
+
+msgid "Vaši objednávku jsme zabalili a můžete si ji vyzvednout na našem skladu."
+msgstr "Vašu objednávku sme zabalili a môžete si ju vyzdvihnúť v našom sklade."
+
+msgid "Zajeďte až na konec areálu – sklad najdete u velkých modrých vrat."
+msgstr "Choďte až na koniec areálu – sklad nájdete pri veľkej modrej bráne."
+
+msgid "Po–Pá 7:00–15:00, mimo státní svátky"
+msgstr "Po–Pi 7:00–15:00, okrem českých štátnych sviatkov"
+
+msgid "Při vyzvednutí stačí nahlásit číslo objednávky %s."
+msgstr "Pri vyzdvihnutí stačí nahlásiť číslo objednávky %s."
+
+msgid "Navigovat na sklad"
+msgstr "Navigovať do skladu"
+
+msgid "Objednávka č. {order_number} je připravená k vyzvednutí"
+msgstr "Objednávka č. {order_number} je pripravená na vyzdvihnutie"
+
+msgid "Objednávka je připravená k vyzvednutí"
+msgstr "Objednávka je pripravená na vyzdvihnutie"
+
+msgid "Připraveno k vyzvednutí"
+msgstr "Pripravené na vyzdvihnutie"
