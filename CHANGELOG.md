@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.7.10] - 2026-12-22
+
+### Opraveno
+- Předpokládané doručení: zkratka dne je v jazyce e-mailu (anglický e-mail na NL/FR webu měl den nizozemsky/francouzsky), v němčině s velkým písmenem, v angličtině „Tue 29 Dec“.
+
 ## [1.7.9] - 2026-12-22
 
 ### Opraveno

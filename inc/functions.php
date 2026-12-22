@@ -386,10 +386,32 @@ function zg_email_eta( WC_Order $order, string $stage ): string {
 }
 
 /**
- * Den pro e-mail: „čt 18. 12.“ (zkratka dne podle jazyka webu / WPML).
+ * Den pro e-mail: „čt 18. 12.“ (zkratka dne podle jazyka e-mailu).
  */
 function zg_email_format_day( int $timestamp ): string {
-	return mb_strtolower( wp_date( 'D', $timestamp ) ) . ' ' . wp_date( 'j. n.', $timestamp );
+	// Vlastní zkratky: wp_date( 'D' ) bere názvy dnů podle jazyka webu, ne podle jazyka e-mailu (EN objednávka na NL/FR webu).
+	static $days = array(
+		'cs' => array( 'ne', 'po', 'út', 'st', 'čt', 'pá', 'so' ),
+		'sk' => array( 'ne', 'po', 'ut', 'st', 'št', 'pi', 'so' ),
+		'de' => array( 'So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.' ),
+		'nl' => array( 'zo', 'ma', 'di', 'wo', 'do', 'vr', 'za' ),
+		'fr' => array( 'dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.' ),
+		'it' => array( 'dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab' ),
+		'pl' => array( 'niedz.', 'pon.', 'wt.', 'śr.', 'czw.', 'pt.', 'sob.' ),
+		'ru' => array( 'вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб' ),
+		'en' => array( 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat' ),
+	);
+	$locale = (string) ( $GLOBALS['zg_email_force_locale'] ?? '' );
+	$lang   = substr( '' !== $locale ? $locale : (string) get_locale(), 0, 2 );
+	if ( ! isset( $days[ $lang ] ) ) {
+		return mb_strtolower( wp_date( 'D', $timestamp ) ) . ' ' . wp_date( 'j. n.', $timestamp );
+	}
+	$day = $days[ $lang ][ (int) wp_date( 'w', $timestamp ) ];
+	if ( 'en' === $lang ) {
+		$months = array( 1 => 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' );
+		return $day . ' ' . wp_date( 'j', $timestamp ) . ' ' . $months[ (int) wp_date( 'n', $timestamp ) ];
+	}
+	return $day . ' ' . wp_date( 'j. n.', $timestamp );
 }
 
 /* -------------------------------------------------------------------------
