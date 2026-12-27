@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.8.0] - 2026-12-27
+
+### Přidáno
+- Obchodní podmínky v PDF jako příloha potvrzení objednávky („Zpracovává se“) podle jazyka objednávky. PDF pro každý jazyk se vybírá ve *WooCommerce → Náhled e-mailů → Nastavení e-shopu*; bez výběru se nic nemění. Podmínky přiložené odjinud se nahradí, aby neodešly dvě verze.
+- Testovací e-mail potvrzení obsahuje i přílohu.
+
 ## [1.7.11] - 2026-12-22
 
 ### Opraveno

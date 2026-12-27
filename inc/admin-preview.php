@@ -220,6 +220,9 @@ function zg_emails_preview_page(): void {
 	$order   = isset( $_REQUEST['order'] ) ? absint( $_REQUEST['order'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 	$to      = isset( $_REQUEST['to'] ) ? sanitize_email( wp_unslash( $_REQUEST['to'] ) ) : wp_get_current_user()->user_email; // phpcs:ignore WordPress.Security.NonceVerification
 	$message = isset( $_GET['zg_saved'] ) ? 'Nastavení e-shopu uloženo.' : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	if ( ! empty( $_GET['zg_pdf_err'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		$message .= ' PDF podmínek se nezměnilo, soubor není PDF v knihovně médií tohoto webu: ' . sanitize_text_field( wp_unslash( $_GET['zg_pdf_err'] ) ) . '.'; // phpcs:ignore WordPress.Security.NonceVerification
+	}
 
 	// E-mail se vykreslí v jazyce objednávky (WPML) → bez zadaného ID vezmeme poslední objednávku ve zvoleném jazyce.
 	if ( ! $order || ! empty( $_REQUEST['auto'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
@@ -243,8 +246,9 @@ function zg_emails_preview_page(): void {
 		if ( is_wp_error( $result ) ) {
 			$message = $result->get_error_message();
 		} else {
-			$sent    = wp_mail( $to, '[TEST] ' . $result['subject'], $result['html'], array( 'Content-Type: text/html; charset=UTF-8' ) );
-			$message = $sent ? 'Testovací e-mail odeslán na ' . $to . '.' : 'Odeslání se nezdařilo (wp_mail vrátil false).';
+			$files   = in_array( $email, zg_email_terms_pdf_emails(), true ) ? zg_email_add_terms_pdf( array(), $lang ) : array();
+			$sent    = wp_mail( $to, '[TEST] ' . $result['subject'], $result['html'], array( 'Content-Type: text/html; charset=UTF-8' ), $files );
+			$message = $sent ? 'Testovací e-mail odeslán na ' . $to . ( $files ? ', příloha: ' . implode( ', ', array_map( 'basename', $files ) ) : ', bez přílohy' ) . '.' : 'Odeslání se nezdařilo (wp_mail vrátil false).';
 		}
 	}
 
@@ -350,7 +354,15 @@ function zg_emails_settings_form(): void {
 						<td><input class="regular-text" type="<?php echo esc_attr( 'number' === $meta[1] ? 'number' : 'text' ); ?>" id="zg-set-<?php echo esc_attr( $key ); ?>" name="zg[<?php echo esc_attr( $key ); ?>]" value="<?php echo esc_attr( (string) ( $saved[ $key ] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( (string) $set[ $key ] ); ?>" /></td>
 					</tr>
 				<?php endforeach; ?>
+				<?php foreach ( zg_emails_preview_langs() as $code => $label ) : ?>
+					<?php $pdf = zg_email_terms_pdf_id( $saved['terms_pdf'][ $code ] ?? '' ); ?>
+					<tr>
+						<th scope="row"><label for="zg-pdf-<?php echo esc_attr( $code ); ?>">Obchodní podmínky PDF – <?php echo esc_html( $label ); ?></label></th>
+						<td><input class="regular-text" type="text" id="zg-pdf-<?php echo esc_attr( $code ); ?>" name="zg_pdf[<?php echo esc_attr( $code ); ?>]" value="<?php echo esc_attr( $pdf ? (string) wp_get_attachment_url( $pdf ) : '' ); ?>" placeholder="URL nebo ID souboru z Médií" /></td>
+					</tr>
+				<?php endforeach; ?>
 			</table>
+			<p class="description">PDF podmínek se přikládá k e-mailu „Zpracovávání objednávky (potvrzení)“ podle jazyka objednávky. Jazyk bez PDF dostane PDF výchozího jazyka, bez jediného PDF se nic nepřikládá. Po změně podmínek nahrajte nové PDF a vyměňte ho tady.</p>
 			<p class="description">Prázdné pole = výchozí hodnota (šedě). Obchodní podmínky v patičce se berou ze stránky ve WooCommerce → Nastavení → Pokročilé.</p>
 			<?php submit_button( 'Uložit nastavení e-shopu' ); ?>
 		</form>
@@ -384,8 +396,26 @@ add_action(
 				$out[ $k ] = sanitize_text_field( $v );
 			}
 		}
+		$old    = get_option( 'zg_emails_settings', array() );
+		$old    = is_array( $old ) && is_array( $old['terms_pdf'] ?? null ) ? $old['terms_pdf'] : array();
+		$in_pdf = isset( $_POST['zg_pdf'] ) && is_array( $_POST['zg_pdf'] ) ? wp_unslash( $_POST['zg_pdf'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$bad    = array();
+		foreach ( array_keys( zg_emails_preview_langs() ) as $code ) {
+			$v = trim( sanitize_text_field( (string) ( $in_pdf[ $code ] ?? '' ) ) );
+			if ( '' === $v ) {
+				continue; // prázdné = PDF pro jazyk odebrat
+			}
+			$id = zg_email_terms_pdf_id( $v );
+			if ( ! $id ) {
+				$bad[] = $code;
+				$id    = (int) ( $old[ $code ] ?? 0 ); // překlep nesmí potichu vypnout přílohu
+			}
+			if ( $id ) {
+				$out['terms_pdf'][ $code ] = $id;
+			}
+		}
 		update_option( 'zg_emails_settings', $out, false );
-		wp_safe_redirect( admin_url( 'admin.php?page=zg-emails-preview&zg_saved=1' ) );
+		wp_safe_redirect( add_query_arg( array_filter( array( 'page' => 'zg-emails-preview', 'zg_saved' => 1, 'zg_pdf_err' => implode( ',', $bad ) ) ), admin_url( 'admin.php' ) ) );
 		exit;
 	}
 );
